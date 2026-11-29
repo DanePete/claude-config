@@ -1,108 +1,140 @@
 ---
 name: product-cutout
-description: Cut a product out of its photo for a catalogue or site — transparent PNG cropped to the item, clean on any background — in batches, on macOS. Apple Vision finds the item, BiRefNet traces it, then an edge pass removes the halo, colour fringe and backdrop seen through gaps. Use when someone hands over product photos (shot on a table, cloth or sweep, often with a part-number sticky note in frame) and wants the item isolated, or when an existing cutout shows a border, a coloured rim or a dark patch. NOT for hair, fur, glass or smoke (true matting problems this doesn't solve), NOT for retouching the product itself, and NOT on Linux or Windows (step 1 is Apple Vision).
+description: Cut products out of their photos for a catalogue or site — transparent PNG plus a JPG on white, clean on any background — in batches on macOS, including straight from a Dropbox folder of product folders. An automatic pass (Apple Vision picks the item and drops the part-number note, BiRefNet_HR traces it at high resolution, an edge pass cleans colour) followed by a structural review that rebuilds anything wrong from measured vector shapes. Use when someone hands over product photos or a Dropbox of them, or when a cutout shows a border, a coloured rim, a missing part or a bad edge. NOT for hair, fur, glass or smoke (true matting problems), NOT for retouching the product itself, and NOT on Linux or Windows (step 1 is Apple Vision; the main model runs on the Apple GPU).
 ---
 
 # Product cutout
 
-The job is a cutout that holds up **on any background, at full size**. Built on DMX Power
-product shots (a white inverter on black cloth, a ribbon cable on a white table with a
-part-number note), November 2026. The tooling is in
+The job is a cutout a designer can use as-is or fix in seconds: **clean on any background, at
+full size, and never missing real material.** Built on DMX Power product photos (white
+inverters on black cloth, a ribbon cable and fans on a white table, part-number sticky notes in
+frame), November 2026, with the owner (Kaza) reviewing every round. Tooling is in
 [templates/product-cutout/](../../templates/product-cutout/); run it, don't re-derive it.
+
+## The two rules everything else follows
+
+1. **Keep, don't cut, when in doubt.** A cutout that keeps a little too much is a quick trim for
+   the designer; one that removed real material means rebuilding pixels that aren't there. Every
+   automatic cut needs two independent signals; anything ambiguous stays solid for review.
+2. **Structure decides what colour can't.** A shadow on steel and an opening look identical. Name
+   the parts (panel edges, bracket lines, bolts, nuts), and when one side is hidden, **mirror the
+   visible side** — the frame is the same both ways. Then build the edge from the structure.
 
 ## Run it
 
 ```
-templates/product-cutout/setup.sh          # once: venv + Vision helper in ~/.cache/product-cutout, ~1 GB model
-~/.cache/product-cutout/.venv/bin/python templates/product-cutout/cutout.py SRC OUT_DIR --white
-python3 templates/product-cutout/compare.py PAGE_DIR OUT_DIR [OTHER_VARIANT_DIR ...]
+templates/product-cutout/setup.sh        # once: venv + Vision helper + models in ~/.cache/product-cutout
+PY=~/.cache/product-cutout/.venv/bin/python
+$PY templates/product-cutout/cutout.py SRC OUT --white [--dump-alpha DIR]     # file or folder
+python3 templates/product-cutout/compare.py PAGE_DIR --originals SRC OUT     # review page
+$PY templates/product-cutout/dropbox_batch.py "/Path/To/_FINAL" [--first] [--dry-run]
 ```
 
-`SRC` is a file or folder. Output is `<name>.png` (transparent, cropped to the item plus
-`--pad`) and, with `--white`, `<name>.jpg` on white. `compare.py` builds the review page.
-Hand the owner the page, never single renders.
+- `cutout.py` writes `<name>.png` (transparent), `<name>.jpg` (on white, with `--white`) and
+  `<name>.box.json` (where the cutout sits in the source photo, plus the source path).
+- `compare.py`: **original on the left, newest version only** beside it, background switchable
+  (white/black/grey/checker/custom), click to zoom. Older iterations side by side are noise.
+- `dropbox_batch.py`: for each product folder under the root **with no cutout folder yet**
+  (any subfolder starting "cutou" — hand-made cutouts live there and are left alone), cut out every
+  top-level JPG and upload to `<product>/Cutout/<same name>.png|.jpg`. Uploads use mode "add":
+  nothing in Dropbox is overwritten. `--first` = test run on one folder. Token:
+  `DROPBOX_ACCESS_TOKEN` in `~/.config/product-cutout/keys` (chmod 600, outside every repo; console
+  tokens expire in ~4h). Full-Dropbox tokens see the whole account: touch only the folder named.
 
-## The pipeline, and why each step exists
+## The automatic pass, and why each step exists
 
-1. **Apple Vision** (`vision.swift`, the engine behind Photos' Lift Subject). It finds the item in
-   about 1s and **splits separate objects into instances**. That's how the sticky note gets dropped
-   (`is_sticky_note`: flat pale yellow) without colour-keying the product. On its own its
-   edge is stair-stepped (low-res mask, upscaled), worst over white.
-2. **BiRefNet** on a crop around the kept instance. BiRefNet always works at 1024px, so cropping
-   doesn't make it faster, but it puts all those pixels on the product. Vision's
-   mask, dilated, caps where BiRefNet may claim pixels, so the note can't creep back in.
-3. **Gap cut** (`punch_backdrop_gaps`). Models fill in openings (between a foot and the body,
-   for example). A spot is cut only when it is all three of: close to the *local* backdrop colour, a place
-   the model was *unsure* (alpha < 240), and a *pocket* connected to the outside (opening ≥ 8px,
-   seed ≥ 5e-5 of the image). A confirmed gap then **grows** into pixels *clearly* closer
-   (`GROW_RATIO` 0.5) to the backdrop seen *through that gap* than to the local part colour.
-   The cut's shape is smoothed (blur + threshold). Its boundary band is then **unmixed**: since
-   both colours are known there, each pixel's opacity is where it falls between them.
-4. **Snap the edge** (`snap_alpha`). A guided filter puts the upscaled mask edge on the photo's
-   real edge, a light blur rounds off noise, then a 0.2–0.8 smoothstep gives a ~2px
-   anti-aliased edge. Afterwards the gap's opacity cap is **re-applied**: snapping follows photo
-   edges, and backdrop meeting a crevice has none, so it would paint opacity back into the gap.
-5. **Defringe** (`defringe`). Removes the faint magenta-red cast along edges, only where it's faint
-   (saturation < ~60), so real red detail survives.
-6. **Edge colour from the interior** (`edge_colour_from_interior`). Refills the edge band with the
-   average colour just inside, so the old backdrop doesn't ring the item.
+1. **Apple Vision** (`vision.swift`, Photos' Lift Subject engine) finds the item in ~1s and splits
+   objects into instances, which is how the sticky note is dropped (`is_sticky_note`: flat pale
+   yellow). Vision decides *which* object; it does not cap *how far* it reaches — a white plug on
+   a white table sat 200px outside Vision's mask and was cut off until the cap went.
+2. **BiRefNet_HR** (2048px, Apple GPU, fp16) segments a crop around the object. **Resolution is the
+   lever**: the 1024px BiRefNet shrank a 3300px fan crop 3.2x, so a 12px wire gap reached it as
+   4px and every later step was patching detail it never saw. Several objects (two fans) get one
+   pass each, so each gets the full 2048px. Connectivity uses both models (HR lost the wire to a
+   plug; the 1024 model kept it), so attachments aren't dropped as separate pieces.
+3. **Second opinion** (the 1024 BiRefNet on CPU) for one thing only: **fully enclosed holes** HR
+   filled in, e.g. a keyhole slot. Opened only when the second model calls it backdrop outright,
+   the region touches outside air on <2% of its border, and its colour matches the backdrop
+   around the object. Nothing that connects to the outside is opened automatically.
+4. **Snap the edge** (`snap_alpha`): guided filter onto the photo's real edge, light blur, then a
+   0.2–0.8 smoothstep for a ~2px anti-aliased edge.
+5. **Defringe** + **edge colour from the interior**: removes the faint magenta-red cast and the
+   old backdrop's colour from edge pixels. A better mask doesn't fix colour bleed; this does.
 
-## Reviewing: how to actually see the defects
+~35–50s per image (HR on GPU + second opinion on CPU). Run `torch.mps.empty_cache()` per image
+or the GPU cache grows into swap; free memory first (OrbStack/ddev held 3.4 GB).
 
-- **Every background, always.** A dark rim vanishes on black and glares on white; a light
-  rim does the opposite. `compare.py` switches white, black, grey, checker and custom.
-- **Zoom 3–4x with nearest-neighbour** (`magick … -filter point -resize 400%`) on the edges
-  the owner names. At 1:1 you will call a 6px soft edge "fine"; they won't.
-- **Measure before tuning.** Print the alpha profile across an edge and the RGB/HSV of the
-  suspect pixels next to a known-good one. Every fix below came from a measured number;
-  every guess-first attempt overcorrected.
-- **Cache the raw model output while iterating** on a post-step (save the alpha to `.npz`,
-  rerun only the step). A full BiRefNet pass is 15–25s; the post-steps take milliseconds.
-- **Check the other images didn't move.** Diff alpha against the last accepted version on
-  every image after each change; a fix for one photo routinely broke another.
+## The review: rebuild from structure, with vector shapes
+
+Review on the compare page, then zoom 3–4x nearest-neighbour on anything wrong, the photo
+brightened beside the cutout (gamma 0.45 lifts detail out of black cloth). A person sees a
+cylinder or a straight edge and cuts to it in their head; the reliable way to do the same is to
+**build the shapes**:
+
+1. **Name the parts.** Straight edge, bracket bottom line, panel side, bolt (cylinder), nut/washer.
+2. **Measure each from its clean evidence.** Fit a line to the clean stretches *either side* of an
+   obstruction (one line through both sides confirms it's one edge — the foot line fit 29 points,
+   median 0.4px); take a bolt's axis from its highlight along the *full* length (12 columns gave
+   25°, 39 gave 0.5° — the glint runs diagonally); measure thickness where the part meets cloth on
+   both sides (at a bolt's tip, cloth is above and below).
+3. **Build vector primitives in perspective**, in source coordinates (`refine.py`):
+   lines continue behind what crosses them; a bolt is a cylinder — flat parallel sides, a round
+   end seen at an angle (a half-ellipse spanning top line to bottom line), perpendicular to the
+   axis; protrusions (a bolt, a nut bulging past an edge) are kept whole.
+4. **Combine**: open the area the structure says is open (a polygon with crisp `opaque_edges`),
+   add parts back (`fill` with a `cylinder` or `poly`). **Parts that touch in reality touch in the
+   cutout** — no 1px sliver of backdrop between a bolt and its nut (at these resolutions the gap a
+   person calls "1px" can be 10).
+5. **Re-run from the automatic output plus the corrections file**, never patch a patch. When a
+   defect comes from the pipeline's own behaviour (a cut it shouldn't make), **change the
+   behaviour**, don't fill over it.
+
+`refine.py CUTOUT.png CORRECTIONS.json OUT.png` — ops (coordinates `"space": "source"`):
+`fill`/`clear` (exact, anti-aliased; `min_lum`/`max_lum` with `lum_soft`, `min_warm`/`max_warm`,
+`hull`, `feather`, `except`, `opaque_edges`), `cylinder` (axis, top, bot, tip_x, end_x, cap),
+`keep`/`cut` (GrabCut grows a mark to real edges; safe only next to large solid parts),
+`clear_gaps` (backdrop pixels with product on both sides — wire gaps, tip to tip; threshold
+`"auto"` from the region's own table vs product), and `{"proposal": id}` from `propose.py`
+(numbered candidates on a contact sheet; accept or reject each by structure). A placement check
+refuses a mark whose colour contradicts its claim (`"force"` for recovering a wrongly-cut part).
+Colours of every changed region are redone from the untouched photo.
 
 ## What went wrong building it (don't repeat)
 
-- **Salient-object models keep the sticky note.** It reads as "an item". Vision's instance split
-  solves it; colour-keying the product doesn't generalise.
-- **A visible border is colour bleed, not a bad outline.** Fix the edge colour, not the mask.
-- **Soft edge from upscaling.** It measured as a 5–7px fade. A blur to soften the 1px snapped edge
-  drifted back to 4px. The guided filter alone leaves a faint haze tail, which is a halo of its own.
-  Measure the profile; target 0 → ~90 → ~180 → 255.
-- **Copying the single nearest interior pixel streaks.** Use normalised convolution (a blurred
-  average of interior pixels only).
-- **The red edge was not lateral chromatic aberration.** Rescaling the R/B channels found scale 1.0
-  and changed nothing. The fringe reached about 9px in, wider than the 4px colour band. Fringe and a
-  real red wire share a hue (345° vs 336°) but not a saturation (22 vs 83). Cap on saturation.
-- **A single backdrop colour for the whole photo cuts product.** A white table's soft shadows widened the tolerance
-  until it cut the cable's grey bottom wire. Compare against the backdrop next to each pixel.
-- **Colour alone cuts product over its own shadow.** Requiring model uncertainty fixed it
-  (gap alpha median 178 vs 254–255 on real parts).
-- **The backdrop seen through a gap isn't the outside backdrop.** Measured luma 42–48 vs 22.
-  The crevice matched the former, so growth must use the gap's own colour.
-- **A small seed grown loosely runs along shadow seams.** A 97px notch became an 824px
-  slit along a bracket seam. Hence the minimum seed size.
-- **Nearest-wins growth cuts into shadowed metal.** A part's shadowed edge sits between the
-  backdrop and part colours, so the owner saw the cut bite into metal. Growth needs a clear margin
-  (the crevice it exists for scored 4–45 against 170–260).
-- **Any yes/no edge decided per pixel comes out jagged.** That went for the gap's outline and
-  for the general edge tightening (the smoothstep turns photo noise into a wobble). Smooth the
-  mask *before* the hard step, then measure the profile to confirm it's still ~2px.
-- **Pulling a cut back leaves a dark line; pushing it forward bites.** Boundary pixels are a mix
-  of both colours. Neither cut nor keep is right; unmix them. Linear unmixing spreads the step
-  over ~3px and reads as a grey outline, so steepen it (smoothstep 0.3–0.7).
-- **"Very close" means stop pushing.** Each fix for the last defect overshot slightly (v5 cut
-  metal and jagged where v4 hadn't). After every change, look at the edges the *previous*
-  round fixed, not just the one being worked on.
+- **The biggest one: we built a pile of machinery to cut what was steel.** A full-depth foot
+  bracket's inner face in shadow read as an opening; the owner's first call was "cut it", and
+  local-backdrop matching, seed growth, crevice rules and nearest-side growth followed. Seen again
+  with the frame's other side in mind, it was shadowed steel. All of it was removed. Before
+  building code around "this should be cut", check the call against the mirrored structure.
+- **Thresholds don't travel.** A wire gap read 100–150 on one fan, the open table 190–200 on the
+  other, where a frame's lit face (80–105) passed 85 and was cleared. Derive per region.
+- **Shadowed metal is not cloth.** A bolt's shadowed half (21–38) against cloth (10–14) was cleared
+  by a ±15 ramp, halving the bolt. Keep ramps tight (`lum_soft`) when the two sides are close.
+- **Reading coordinates off a grid by eye misses by 15–20px.** A cut line landed on a black wire and
+  GrabCut removed the wire. Measure positions; let the placement check refuse bad marks.
+- **GrabCut next to thin parts eats them** (a red wire beside a gap). Proposals clear exactly by
+  default; growth is opt-in.
+- **Pixel-by-pixel yes/no edges jag and threshold edges round off points.** Wire gaps meet in a V;
+  smoothing turns it into a U. Clear gaps by colour with no smoothing after, grow tips along the
+  gap's own axis, and blur brightness slightly before thresholding.
+- **Patches leave seams.** The edge pass recolours along the outline it was given; when a
+  correction moves the outline, those pixels show as a dark line unless colours are redone from
+  the photo.
+- **Models disagree by image, and some fail outright.** InSPyReNet was best on the fans and melted
+  half of one inverter into the cloth; HR-matting left the table as a haze and erased a connector;
+  tiling HR at 2048px misjudged foreground on partial views. Always check every test image.
+- **Photoroom** (API, $0.02/image): better masks on two confident-error spots, but edge colour
+  fringe remained, so our colour pass was still needed — the owner judged it not worth paying for.
+  remove.bg closes 1 Dec 2026. BiRefNet-V2 (paper, Nov 2026) had no official weights yet.
+- **A symmetry model of fan blades** fit hub, ring and blade count but disagreed along every blade
+  edge (pitched blades show their side face on one side only); too costly to model in 3D.
+- **Earlier lessons still true:** a visible border is colour bleed, not a bad outline; copy colour
+  from a blurred interior average (nearest-pixel copy streaks); a fringe and real red detail share
+  a hue but not a saturation; filenames have spaces (split Vision's output on lines).
 
 ## Limits
 
-- One product per photo (every non-note instance is kept). Several items in a frame need
-  instance selection added.
-- The note test is pale yellow only. A white tag or pink note will be kept as product.
-- Thin colour features under ~5px *at the outline* get averaged by the edge-colour step.
-- Gaps narrower than ~8px aren't cut.
-- **Speed:** ~15–25s per image, almost all of it BiRefNet on the CPU. Those timings were taken with the
-  machine in swap; free memory first (OrbStack/ddev was holding 3.4 GB). The `--provider coreml`
-  option exists but is **unverified**: a first attempt stalled under memory pressure and was
-  never re-timed. Time it on a quiet machine before relying on it.
+- Note detection is pale yellow only; a white or pink tag is kept as product.
+- Wire-heavy dark parts on white (fans) still need a review pass; inverters, cables and similar
+  hard products mostly come out of the automatic pass ready.
+- The review's vector rebuild is per photo: each case is unique, the method is the same.

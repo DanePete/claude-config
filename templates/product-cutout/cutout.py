@@ -19,8 +19,117 @@ from scipy import ndimage
 
 CACHE = Path.home() / ".cache" / "product-cutout"
 VISION_BIN = CACHE / "vision"
-GROW_RATIO = 0.5
 EXTS = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".tif", ".tiff"}
+HR_DIR = CACHE / "models" / "BiRefNet_HR"
+HR_SIZE = 2048
+
+
+class HRModel:
+    """BiRefNet_HR (trained at 2048px) on the Apple GPU, from a reviewed local copy.
+
+    Resolution is the lever: the 1024px BiRefNet shrank a 3300px fan crop 3.2x, so a
+    12px wire gap reached the model as 4px and every later step was patching detail
+    it never saw. Crops beyond 2048px are refined in native-resolution tiles.
+    """
+
+    def __init__(self, tile: bool = False, second: str | None = "birefnet-general") -> None:
+        self.tile = tile
+        # Second opinion for the gap cut (CPU, runs alongside the GPU model).
+        self.second = new_session(second, providers=["CPUExecutionProvider"]) if second else None
+        import torch
+        from transformers import AutoModelForImageSegmentation
+        self.torch = torch
+        self.dev = "mps" if torch.backends.mps.is_available() else "cpu"
+        # local_files_only: run only the code reviewed at setup (pinned revision).
+        self.m = AutoModelForImageSegmentation.from_pretrained(
+            str(HR_DIR), trust_remote_code=True, local_files_only=True)
+        self.m.to(self.dev).eval()
+        if self.dev == "mps":
+            self.m.half()
+
+    def predict(self, rgb: np.ndarray) -> np.ndarray:
+        torch = self.torch
+        x = cv2.resize(rgb, (HR_SIZE, HR_SIZE), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        x = (x - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]
+        t = torch.from_numpy(x.transpose(2, 0, 1)[None].astype(np.float32)).to(self.dev)
+        if self.dev == "mps":
+            t = t.half()
+        with torch.no_grad():
+            p = self.m(t)[-1].sigmoid().float().cpu()[0, 0].numpy()
+        if self.dev == "mps":
+            torch.mps.empty_cache()  # it otherwise grows per image and pushes the machine into swap
+        return cv2.resize(p, (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_LINEAR)
+
+    def segment(self, rgb: np.ndarray) -> np.ndarray:
+        """Global pass decides the object; native-res tiles refine its edges."""
+        glob = self.predict(rgb)
+        h, w = glob.shape
+        # Tiling is off by default: 2048px tiles showing part of a product made the
+        # model misjudge foreground (an inverter lost its right side, the cable's
+        # ribbon was eaten). The global HR pass alone tested clean on every image.
+        if not self.tile or max(h, w) <= HR_SIZE * 1.15:
+            return glob
+        edge = cv2.morphologyEx((glob > 0.5).astype(np.uint8), cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8)) > 0
+        band = ndimage.binary_dilation(edge | ((glob > 0.02) & (glob < 0.98)), iterations=40)
+        T, stride = min(HR_SIZE, h, w), int(min(HR_SIZE, h, w) * 0.75)
+        win = np.hanning(T).astype(np.float32) + 1e-3
+        acc, wsum = np.zeros_like(glob), np.zeros_like(glob)
+        ys = sorted(set(list(range(0, h - T + 1, stride)) + [h - T]))
+        xs = sorted(set(list(range(0, w - T + 1, stride)) + [w - T]))
+        for y in ys:
+            for x in xs:
+                if band[y:y + T, x:x + T].any():
+                    wt = np.outer(win, win)
+                    acc[y:y + T, x:x + T] += self.predict(rgb[y:y + T, x:x + T]) * wt
+                    wsum[y:y + T, x:x + T] += wt
+        tiled = np.where(wsum > 0, acc / np.maximum(wsum, 1e-6), glob)
+        wb = cv2.GaussianBlur(band.astype(np.float32), (0, 0), 12)
+        fused = wb * tiled + (1 - wb) * glob
+        fused[~ndimage.binary_dilation(glob > 0.5, iterations=60)] = 0  # refine, don't invent
+        return np.clip(fused, 0, 1)
+
+
+KEYS_FILE = Path.home() / ".config" / "product-cutout" / "keys"
+
+
+class PhotoroomModel:
+    """Photoroom's segmentation API: the best edges we tested, and the only model
+    that cut the inverter's foot gap and the keyhole slot that every local model
+    filled in. ~2s per image at full size. Paid per image; a sandbox_ key works
+    for evaluation but bakes a watermark into the mask itself.
+    """
+
+    URL = "https://sdk.photoroom.com/v1/segment"
+
+    def __init__(self) -> None:
+        import os
+        key = os.environ.get("PHOTOROOM_API_KEY")
+        if not key and KEYS_FILE.exists():
+            for line in KEYS_FILE.read_text().splitlines():
+                if line.startswith("PHOTOROOM_API_KEY="):
+                    key = line.split("=", 1)[1].strip()
+        if not key:
+            raise SystemExit(f"no PHOTOROOM_API_KEY (env or {KEYS_FILE})")
+        self.key = key
+        self.sandbox = key.startswith("sandbox_")
+        self.second = None
+        self.dev = "photoroom" + (" sandbox (watermarked)" if self.sandbox else "")
+
+    def segment(self, rgb: np.ndarray) -> np.ndarray:
+        import io
+        import requests
+        buf = io.BytesIO()
+        Image.fromarray(rgb).save(buf, "PNG")  # lossless: the edge pixels are the point
+        r = requests.post(self.URL, headers={"x-api-key": self.key}, timeout=120,
+                          files={"image_file": ("crop.png", buf.getvalue(), "image/png")},
+                          data={"channels": "alpha", "size": "full", "format": "png"})
+        r.raise_for_status()
+        a = np.array(Image.open(io.BytesIO(r.content)).convert("L"), np.float32) / 255
+        if a.shape != rgb.shape[:2]:
+            a = cv2.resize(a, (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_LINEAR)
+        return a
+
+
 PROVIDERS = {
     "cpu": ["CPUExecutionProvider"],
     "coreml": [("CoreMLExecutionProvider", {"ModelFormat": "MLProgram", "MLComputeUnits": "ALL",
@@ -43,7 +152,8 @@ def vision_masks(path: Path) -> list[np.ndarray]:
         raise SystemExit(f"{VISION_BIN} missing: run setup.sh first")
     with tempfile.TemporaryDirectory() as tmp:
         out = subprocess.run([VISION_BIN, path, tmp], capture_output=True, text=True, check=True)
-        return [np.array(Image.open(p).convert("L")) for p in out.stdout.split()]
+        # One path per line; filenames have spaces ("3PH Chassis-1.jpg").
+        return [np.array(Image.open(p).convert("L")) for p in out.stdout.splitlines() if p.strip()]
 
 
 def guided_filter(guide: np.ndarray, src: np.ndarray, r: int, eps: float) -> np.ndarray:
@@ -134,106 +244,73 @@ def defringe(rgb: np.ndarray, alpha: np.ndarray, zone: int = 16) -> np.ndarray:
     return cv2.cvtColor(hsv.round().clip(0, 255).astype(np.uint8), cv2.COLOR_HSV2RGB_FULL)
 
 
-def punch_backdrop_gaps(rgb: np.ndarray, alpha: np.ndarray, tol: float = 80.0) -> tuple[np.ndarray, np.ndarray]:
-    """Returns (alpha with gaps cleared, keep): keep is a 0..1 opacity cap, 1 away from gaps."""
-    """Clear backdrop seen through gaps the model filled in (e.g. between a foot and the body).
+def punch_backdrop_gaps(rgb: np.ndarray, alpha: np.ndarray, tol: float = 80.0,
+                        second: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Open fully enclosed holes the main model filled in (a keyhole slot).
 
-    A pixel is cut if it matches the backdrop colour (sampled just outside the
-    cutout) AND connects to the outside through other backdrop-coloured pixels.
-    The connection requirement is what spares dark parts enclosed by the product,
-    like a black switch on a white panel.
+    Returns (alpha with holes cleared, keep): keep is a 0..1 opacity cap, 1 elsewhere.
+
+    Only one rule survives, and it needs two independent signals: the second model
+    calls the region backdrop outright (alpha < 30), the region is enclosed by
+    product on every side (under 2% of its border touches outside air), and its
+    colour matches the backdrop around the object. Earlier versions also opened
+    gaps that connect to the outside, with growth and crevice rules; they were
+    built to cut what turned out to be a full-depth foot bracket in shadow, and
+    were removed. Cutting is destructive, keeping is not: when in doubt, keep.
     """
+    none = np.ones(alpha.shape, np.float32)
+    if second is None:
+        return alpha, none
     solid = alpha > 128
-    # Compare against the backdrop right beside each pixel, not one global colour:
-    # a white table with soft shadows varies enough that a global tolerance
-    # swallows grey product (it ate the cable's bottom wire). Measured: gap 58,
-    # cable wire 156, inverter bottom panel 184 from their local backdrop.
     ext = (alpha < 8).astype(np.float32)
     num = cv2.GaussianBlur(rgb.astype(np.float32) * ext[..., None], (0, 0), 25)
     den = cv2.GaussianBlur(ext, (0, 0), 25)[..., None]
-    none = np.ones(alpha.shape, np.float32)
     if den.max() < 1e-3:
         return alpha, none
-    ref = num / np.maximum(den, 1e-4)
-    dist = np.abs(rgb.astype(np.float32) - ref).sum(-1)
-    # ...and only where the model itself was unsure. Measured: the gap's raw alpha
-    # has median 178; the panel and cable ribbon (even over its own shadow, where
-    # its colour nears the table's) sit at 254-255.
-    cand = (alpha > 0) & (alpha < 240) & (dist < tol) & (den[..., 0] > 0.005)
-    outside = alpha < 128
-    labels, _ = ndimage.label(cand | outside)
-    connected = np.isin(labels, np.unique(labels[outside]))
-    # Semi-transparent pixels count too: a gap is a mix of both. The 2px
-    # anti-aliased outline also matches (unsure, backdrop-ish, connected), but
-    # it's thin, so the opening below removes it. So does a light product edge
-    # on a white backdrop. A gap is a pocket, not a sliver.
-    cut = ndimage.binary_opening(cand & connected, iterations=4)
+    dist = np.abs(rgb.astype(np.float32) - num / np.maximum(den, 1e-4)).sum(-1)
+    # Backdrop colour range from a ring outside the object's filled outline, so it
+    # never samples see-through holes.
+    filled = ndimage.binary_fill_holes(solid)
+    ring = ndimage.binary_dilation(filled, iterations=80) & ~ndimage.binary_dilation(filled, iterations=20)
+    if ring.sum() <= 500:
+        return alpha, none
+    lo = np.percentile(rgb[ring], 2, axis=0) - 15
+    hi = np.percentile(rgb[ring], 98, axis=0) + 15
+    backdrop_like = np.all((rgb >= lo) & (rgb <= hi), axis=-1)
+    enclosed = np.zeros(alpha.shape, bool)
+    dis = (second < 128) & (alpha >= 128)
+    lab, n = ndimage.label(dis)
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        sl = tuple(slice(max(z.start - 3, 0), z.stop + 3) for z in sl)
+        comp = lab[sl] == i
+        border = ndimage.binary_dilation(comp, iterations=2) & ~comp
+        if border.any() and (alpha[sl][border] < 128).mean() < 0.02:
+            enclosed[sl] |= comp
+    seeds = enclosed & (second < 30) & (dist < tol) & backdrop_like
+    cut = ndimage.binary_opening(seeds, iterations=4)
     lab, n = ndimage.label(cut)
     if not n:
         return alpha, none
     sizes = ndimage.sum(cut, lab, range(1, n + 1))
-    # Seeds must be a real opening, not a notch: a small seed grown with the
-    # relaxed rule below runs along shadow seams (it turned a 97px notch by the
-    # left foot into an 824px slit along the bracket seam).
-    min_seed = max(30, int(5e-5 * alpha.size))
-    cut = np.isin(lab, 1 + np.nonzero(sizes >= min_seed)[0])
+    cut = np.isin(lab, 1 + np.nonzero(sizes >= max(30, int(5e-5 * alpha.size)))[0])
     if not cut.any():
         return alpha, none
-    # Grow each confirmed gap out to the product's real edge. The strict test
-    # stops short: backdrop beside a part can read confident (alpha 236-252), and
-    # crevice shade where a part meets the body sits further off the backdrop
-    # colour (luma 50-67 against a backdrop of ~42). So next to a confirmed gap, a pixel
-    # goes with whichever it is closer to, the local backdrop or the local part
-    # colour, i.e. which side of the edge it falls on. A fixed distance cap
-    # either leaves the crevice or eats a dark part.
-    near = ndimage.binary_dilation(cut, iterations=40)
-    part = (alpha >= 250) & ~near
-    part |= (alpha >= 250) & near & (dist > tol * 1.7)
-    part = ndimage.binary_erosion(part, iterations=2).astype(np.float32)
-    pnum = cv2.GaussianBlur(rgb.astype(np.float32) * part[..., None], (0, 0), 10)
-    pden = cv2.GaussianBlur(part, (0, 0), 10)[..., None]
-    part_dist = np.abs(rgb.astype(np.float32) - pnum / np.maximum(pden, 1e-4)).sum(-1)
-    part_dist[pden[..., 0] < 1e-3] = np.inf
-    # Judge growth against the backdrop seen *through this gap*, not the outside
-    # reference: light through a gap differs from the cloth outside (measured
-    # luma 42-48 vs 22), and the crevice shade matches the former.
-    g = cut.astype(np.float32)
-    gnum = cv2.GaussianBlur(rgb.astype(np.float32) * g[..., None], (0, 0), 15)
-    gden = cv2.GaussianBlur(g, (0, 0), 15)[..., None]
-    gap_ref = np.where(gden > 1e-3, gnum / np.maximum(gden, 1e-4), ref)
-    gdist = np.abs(rgb.astype(np.float32) - gap_ref).sum(-1)
-    # "Closer" must mean clearly closer: shadowed metal along a part's edge sits
-    # between the two and, at a plain nearest-wins rule, was cut. The crevice
-    # this exists for is far nearer the gap (4-45 vs 170-260).
-    grow = near & (alpha > 0) & (gdist < GROW_RATIO * part_dist) & (gdist < tol * 2)
-    glab, _ = ndimage.label(grow | cut)
-    cut |= np.isin(glab, np.unique(glab[cut])) & grow
-    # Per-pixel decisions give a noisy, jagged outline; smooth the shape itself
-    # (blur + threshold rounds off single-pixel spurs and bites) before use.
-    cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 2.0) > 0.5
-    # Boundary pixels are part backdrop, part metal: neither cut nor kept is right
-    # (kept, they draw a dark line on the part; cut, the edge jags). Both colours
-    # are known here, so unmix: opacity = where the pixel falls between the gap's
-    # backdrop and the local part colour. Only in a thin band round the cut, so
-    # shadowed metal further out stays solid.
-    F = pnum / np.maximum(pden, 1e-4)
-    B = gap_ref
-    FB = F - B
-    t = ((rgb.astype(np.float32) - B) * FB).sum(-1) / np.maximum((FB * FB).sum(-1), 1.0)
-    # Linear unmixing spreads the step over ~3px, which reads as a grey outline;
-    # steepen to ~1px (smoothstep 0.3..0.7), still placed by the photo.
-    t = np.clip((t - 0.3) / 0.4, 0, 1)
-    t = t * t * (3 - 2 * t)
+    # Smooth each hole's outline in proportion to its size: a punched slot is a
+    # rigid shape (sigma = sqrt(area)/15, 2-5 px).
+    lab_c, _ = ndimage.label(cut)
+    sm = np.zeros(cut.shape, bool)
+    for i, sl in enumerate(ndimage.find_objects(lab_c), 1):
+        sl = tuple(slice(max(z.start - 12, 0), z.stop + 12) for z in sl)
+        comp = (lab_c[sl] == i).astype(np.float32)
+        sm[sl] |= cv2.GaussianBlur(comp, (0, 0), float(np.clip(np.sqrt(comp.sum()) / 15, 2.0, 5.0))) > 0.5
     keep = np.ones(alpha.shape, np.float32)
-    band = ndimage.binary_dilation(cut, iterations=3) & ~cut
-    keep[band] = t[band]
-    keep[cut] = 0
+    keep[sm] = 0
     out = np.minimum(alpha, (keep * 255).round().astype(np.uint8))
     return out, keep
 
 
 def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bool = True,
-            white: bool = False) -> dict:
+            white: bool = False, dump: Path | None = None) -> dict:
     t = {}
     s = time.time()
     img = Image.open(path).convert("RGB")
@@ -243,40 +320,90 @@ def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bo
     # Step 1: Vision picks the object(s); drop instances that are sticky-note labels.
     masks = vision_masks(path)
     keep = np.zeros((h, w), bool)
+    notes = np.zeros((h, w), bool)
+    instances = []
     for m in masks:
         region = m > 127
-        if region.any() and not is_sticky_note(rgb, region):
-            keep |= region
+        if region.any():
+            if is_sticky_note(rgb, region):
+                notes |= region
+            else:
+                keep |= region
+                instances.append(region)
     t["vision"] = time.time() - s
     if not keep.any():
         return {"name": path.name, "error": "nothing found"}
 
     # Step 2: BiRefNet on a crop around that object, so its 1024px input is all product.
     ys, xs = np.nonzero(keep)
+    # The margin also changes BiRefNet's output: at 12% it grew more confident in
+    # the inverter's gap and the uncertainty seed stopped firing. 8% still reaches
+    # the fans' plugs (~200px outside Vision's mask).
     mx, my = int((xs.max() - xs.min()) * 0.08) + 20, int((ys.max() - ys.min()) * 0.08) + 20
     x0, y0 = max(xs.min() - mx, 0), max(ys.min() - my, 0)
     x1, y1 = min(xs.max() + mx, w), min(ys.max() + my, h)
     s = time.time()
-    crop_mask = np.array(remove(img.crop((x0, y0, x1, y1)), session=session, only_mask=True), dtype=np.uint8)
+    second = None
+    if isinstance(session, (HRModel, PhotoroomModel)):
+        crop_mask = (session.segment(rgb[y0:y1, x0:x1]) * 255).round().astype(np.uint8)
+        if len(instances) > 1 and isinstance(session, HRModel):
+            # Several objects (two fans): give each its own pass, so it gets the
+            # model's full 2048px instead of sharing it. In the shared crop HR
+            # missed the right fan's plug; on its own fan it finds it. Generous
+            # margin for attachments (plugs, wires) Vision didn't include.
+            for inst in instances:
+                iy, ix = np.nonzero(inst)
+                mx2, my2 = int(np.ptp(ix) * 0.15) + 20, int(np.ptp(iy) * 0.15) + 20
+                a0, b0 = max(ix.min() - mx2, x0), max(iy.min() - my2, y0)
+                a1, b1 = min(ix.max() + mx2, x1), min(iy.max() + my2, y1)
+                part = (session.segment(rgb[b0:b1, a0:a1]) * 255).round().astype(np.uint8)
+                sub = crop_mask[b0 - y0:b1 - y0, a0 - x0:a1 - x0]
+                np.maximum(sub, part, out=sub)
+        if session.second is not None:
+            second = np.zeros((h, w), np.uint8)
+            second[y0:y1, x0:x1] = np.array(remove(img.crop((x0, y0, x1, y1)), session=session.second,
+                                                   only_mask=True), dtype=np.uint8)
+    else:
+        crop_mask = np.array(remove(img.crop((x0, y0, x1, y1)), session=session, only_mask=True), dtype=np.uint8)
     t["birefnet"] = time.time() - s
 
-    # Vision's coarse mask, dilated, bounds where BiRefNet may claim pixels, so a
-    # neighbouring note or clutter inside the crop can't come back.
+    # Vision decides *which* object, BiRefNet *how far* it reaches. Keep every
+    # BiRefNet piece that connects to a Vision object; drop the note and pieces
+    # that touch nothing (clutter at the frame edge). Capping BiRefNet to Vision's
+    # outline instead cut off the fans' white plugs, which Vision never saw.
     alpha = np.zeros((h, w), np.uint8)
     alpha[y0:y1, x0:x1] = crop_mask
     grow = max(8, int(0.01 * max(h, w)))
-    alpha[~ndimage.binary_dilation(keep, iterations=grow)] = 0
+    if notes.any():
+        nd = ndimage.binary_dilation(notes, iterations=grow)
+        alpha[nd] = 0
+        if second is not None:
+            second[nd] = 0
+    # Low threshold: HR's alpha along a thin wire is faint, and at >32 a plug on
+    # the end of one was dropped as a separate piece.
+    conn = alpha > 8
+    if second is not None:
+        # Either model may carry the connection: HR lost a stretch of the wire to
+        # the right fan's plug (alpha ~0), the 1024 model kept it.
+        conn |= second > 32
+    pieces, _ = ndimage.label(conn)
+    touching = np.unique(pieces[ndimage.binary_dilation(keep, iterations=grow) & (pieces > 0)])
+    alpha[~np.isin(pieces, touching)] = 0
 
     ys, xs = np.nonzero(alpha > 8)
     box = (max(xs.min() - pad, 0), max(ys.min() - pad, 0), min(xs.max() + pad, w), min(ys.max() + pad, h))
     bx0, by0, bx1, by1 = box
     fg = rgb[by0:by1, bx0:bx1]
     a = alpha[by0:by1, bx0:bx1]
+    if dump:
+        # Raw alpha + crop, so post-steps can be iterated without re-running the models.
+        np.savez_compressed(dump / f"{path.stem}.npz", rgb=fg, alpha=a)
 
     s = time.time()
     gap_px = 0
     if decontaminate:
-        a, keep = punch_backdrop_gaps(rgb[by0:by1, bx0:bx1], a)
+        a, keep = punch_backdrop_gaps(rgb[by0:by1, bx0:bx1], a,
+                                      second=None if second is None else second[by0:by1, bx0:bx1])
         gap_px = int((keep < 0.5).sum())
         a = snap_alpha(fg, a)
         # Snapping follows the photo's edges, and backdrop-to-crevice has none, so
@@ -291,6 +418,11 @@ def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bo
     out = np.dstack([fg, a])
     rgba = Image.fromarray(out, "RGBA")
     rgba.save(out_dir / f"{path.stem}.png")
+    # Where this cutout sits in the source photo: corrections are written in
+    # source coordinates, because the output crop shifts a few px whenever the
+    # model changes (a bracket fix in output coords silently fell off on a re-run).
+    import json as _json
+    (out_dir / f"{path.stem}.box.json").write_text(_json.dumps({"x": int(bx0), "y": int(by0), "src": str(path.resolve())}))
     if white:
         bg = Image.new("RGB", rgba.size, "white")
         bg.paste(rgba, mask=rgba.getchannel("A"))
@@ -302,20 +434,31 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("src", type=Path)
     ap.add_argument("dst", type=Path)
-    ap.add_argument("--model", default="birefnet-general")
+    ap.add_argument("--model", default="hr", help="hr (BiRefNet_HR, local, default), photoroom (API, best), or any rembg model name")
     ap.add_argument("--provider", default="cpu", choices=PROVIDERS)
     ap.add_argument("--raw", action="store_true", help="skip gap cut and edge clean-up (to compare)")
     ap.add_argument("--white", action="store_true", help="also write <name>.jpg on white")
     ap.add_argument("--pad", type=int, default=40)
+    ap.add_argument("--dump-alpha", type=Path, help="save raw alpha per image here, for iterating on post-steps")
     a = ap.parse_args()
     a.dst.mkdir(parents=True, exist_ok=True)
+    if a.dump_alpha:
+        a.dump_alpha.mkdir(parents=True, exist_ok=True)
     s = time.time()
-    session = new_session(a.model, providers=PROVIDERS[a.provider])
-    print(f"session load {time.time() - s:.1f}s, active {session.inner_session.get_providers()[0]}", flush=True)
+    if a.model == "hr":
+        session = HRModel()
+        print(f"model load {time.time() - s:.1f}s, BiRefNet_HR on {session.dev}", flush=True)
+    elif a.model == "photoroom":
+        session = PhotoroomModel()
+        print(f"model: {session.dev}", flush=True)
+    else:
+        session = new_session(a.model, providers=PROVIDERS[a.provider])
+        print(f"session load {time.time() - s:.1f}s, active {session.inner_session.get_providers()[0]}", flush=True)
     files = [a.src] if a.src.is_file() else sorted(p for p in a.src.iterdir() if p.suffix.lower() in EXTS)
     for p in files:
         try:
-            print(process(p, a.dst, session, pad=a.pad, decontaminate=not a.raw, white=a.white), flush=True)
+            print(process(p, a.dst, session, pad=a.pad, decontaminate=not a.raw, white=a.white,
+                          dump=a.dump_alpha), flush=True)
         except Exception as e:  # noqa: BLE001 - one bad photo must not stop a batch
             print({"name": p.name, "error": str(e)}, flush=True)
 

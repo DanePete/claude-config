@@ -1,10 +1,13 @@
 """Build a review page for cutouts: every variant side by side, background switchable.
 
-Usage: python3 compare.py PAGE_DIR VARIANT_DIR [VARIANT_DIR ...]
+Usage: python3 compare.py PAGE_DIR [--originals SRC_DIR] VARIANT_DIR [VARIANT_DIR ...]
 Each VARIANT_DIR holds <name>.png files; PAGE_DIR/compare.html shows them per image,
 with white / black / grey / checker / custom-colour backgrounds and click-to-zoom.
 A halo can vanish on one ground and glare on another, so always judge on several.
-Copies each variant into PAGE_DIR/<variant>/ so the page is portable.
+Copies each variant into PAGE_DIR/<variant>/ so the page is portable. With
+--originals, the source photo leads each row, so the owner judges the cutout
+against what was shot. Show the original and the newest version only: older
+iterations side by side just add noise to the review.
 """
 import json
 import shutil
@@ -37,13 +40,14 @@ figcaption{padding:8px 10px}
 <script>
 const D=__DATA__, main=document.getElementById('main'), zoom=document.getElementById('zoom');
 for(const img of D.images){
-  main.insertAdjacentHTML('beforeend',`<h2>${img}</h2><div class="row">${D.variants.filter(v=>D.has[v].includes(img)).map(v=>
+  const orig=D.originals[img]?`<figure><div class="stage orig"><img loading="lazy" src="original/${D.originals[img]}"></div><figcaption><b>original</b></figcaption></figure>`:'';
+  main.insertAdjacentHTML('beforeend',`<h2>${img}</h2><div class="row">${orig}${D.variants.filter(v=>D.has[v].includes(img)).map(v=>
     `<figure><div class="stage"><img loading="lazy" src="${v}/${img}.png"></div><figcaption><b>${v}</b></figcaption></figure>`).join('')}</div>`);
 }
 document.addEventListener('click',e=>{const s=e.target.closest('.stage');
   if(s===zoom){zoom.style.display='none';return}
   if(s){zoom.querySelector('img').src=s.querySelector('img').src;zoom.style.display='block'}});
-function setBg(v){document.querySelectorAll('.stage').forEach(s=>{s.classList.toggle('checker',v==='checker');s.style.background=v==='checker'?'':v});
+function setBg(v){document.querySelectorAll('.stage:not(.orig)').forEach(s=>{s.classList.toggle('checker',v==='checker');s.style.background=v==='checker'?'':v});
   document.querySelectorAll('header button').forEach(b=>b.classList.toggle('on',b.dataset.bg===v))}
 document.querySelectorAll('header button').forEach(b=>b.onclick=()=>setBg(b.dataset.bg));
 document.getElementById('pick').oninput=e=>setBg(e.target.value);
@@ -52,8 +56,17 @@ setBg('#ffffff');
 
 
 def main() -> None:
-    page_dir, variants = Path(sys.argv[1]), [Path(p) for p in sys.argv[2:]]
+    args = sys.argv[1:]
+    page_dir = Path(args.pop(0))
+    originals_dir = None
+    if args and args[0] == "--originals":
+        args.pop(0)
+        originals_dir = Path(args.pop(0))
+    variants = [Path(p) for p in args]
     page_dir.mkdir(parents=True, exist_ok=True)
+    for old in page_dir.iterdir():
+        if old.is_dir() and old.name not in {v.name for v in variants} | {"original"}:
+            shutil.rmtree(old)  # the page shows exactly what was asked for
     has = {}
     for v in variants:
         dest = page_dir / v.name
@@ -62,7 +75,15 @@ def main() -> None:
             shutil.copytree(v, dest)
         has[v.name] = sorted(p.stem for p in dest.glob("*.png"))
     images = sorted({i for names in has.values() for i in names})
-    data = json.dumps({"images": images, "variants": [v.name for v in variants], "has": has})
+    originals = {}
+    if originals_dir:
+        (page_dir / "original").mkdir(exist_ok=True)
+        for f in originals_dir.iterdir():
+            if f.stem in images and f.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}:
+                shutil.copy2(f, page_dir / "original" / f.name)
+                originals[f.stem] = f.name
+    data = json.dumps({"images": images, "variants": [v.name for v in variants], "has": has,
+                       "originals": originals})
     (page_dir / "compare.html").write_text(PAGE.replace("__DATA__", data))
     print(page_dir / "compare.html")
 
