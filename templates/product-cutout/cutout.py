@@ -401,10 +401,17 @@ def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bo
     alpha[y0:y1, x0:x1] = crop_mask
     grow = max(8, int(0.01 * max(h, w)))
     if notes.any():
+        # Clear the note, not everything near it: Vision's note mask is coarse, and
+        # zeroing a ~50px margin around it chopped the rounded corner off a panel
+        # that sat just below its note (MM-C25). Inside the margin, clear only
+        # note-coloured pixels and a 3px fringe; product next to the note stays.
         nd = ndimage.binary_dilation(notes, iterations=grow)
-        alpha[nd] = 0
+        f = rgb.astype(np.float32) / 255
+        yellowish = (f[..., 0] > 0.6) & (f[..., 1] > 0.6) & (f[..., 2] < np.minimum(f[..., 0], f[..., 1]) - 0.08)
+        clear = nd & ndimage.binary_dilation(yellowish & nd, iterations=3)
+        alpha[clear] = 0
         if second is not None:
-            second[nd] = 0
+            second[clear] = 0
     # Low threshold: HR's alpha along a thin wire is faint, and at >32 a plug on
     # the end of one was dropped as a separate piece.
     conn = alpha > 8

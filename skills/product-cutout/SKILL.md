@@ -66,6 +66,19 @@ $PY templates/product-cutout/dropbox_batch.py "/Path/To/_FINAL" [--first] [--dry
 ~35–50s per image (HR on GPU + second opinion on CPU). Run `torch.mps.empty_cache()` per image
 or the GPU cache grows into swap; free memory first (OrbStack/ddev held 3.4 GB).
 
+## Leveling
+
+`level.py IN OUT --white [--force "A,B"]` straightens each product against its own outline:
+straight segments traced at full resolution (Hough on a downscaled mask was biased to 0 deg — a
+gentle slope becomes a staircase of level steps — so tilted items read "already level"),
+horizontal and vertical families each a length-weighted median, and **where they differ, split
+the difference** (the owner's rule: a plain rotation tilts both equally, perspective tilts them
+apart, and averaging cancels a symmetric keystone). Separate items in one photo are leveled one by
+one. Automatic rotations are capped at 3.5 deg (a perspective inverter's families once landed
+close and got -4.2); items the reviewer names with `--force` are always leveled. Perspective
+shots (most inverters) are left alone. Premultiplied alpha, so no fringe. `level-report.json`
+gives each decision and why.
+
 ## The review: rebuild from structure, with vector shapes
 
 Review on the compare page, then zoom 3–4x nearest-neighbour on anything wrong, the photo
@@ -138,6 +151,11 @@ Colours of every changed region are redone from the untouched photo.
   against the pixels; and three where Vision found nothing usable (clear tubing, a fuse block it
   merged with the note, a thin cable). Fallback: segment the whole frame with HR, drop note-coloured
   and frame-edge pieces, keep the largest and any of comparable size. Results flag `fallback`.
+- **Note removal chopped a product's corner.** Zeroing a ~50px margin around Vision's coarse note
+  mask took the rounded corner off a panel sitting just below its note. Inside the margin, clear
+  only note-coloured pixels and a 3px fringe.
+- **Re-run only what the reviewer flagged.** A full re-cut "to be sure" cost most of an hour for
+  one bad image the owner had already spotted.
 
 ## Limits
 
