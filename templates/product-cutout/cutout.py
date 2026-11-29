@@ -19,6 +19,7 @@ from scipy import ndimage
 
 CACHE = Path.home() / ".cache" / "product-cutout"
 VISION_BIN = CACHE / "vision"
+GROW_RATIO = 0.5
 EXTS = {".jpg", ".jpeg", ".png", ".heic", ".webp", ".tif", ".tiff"}
 PROVIDERS = {
     "cpu": ["CPUExecutionProvider"],
@@ -72,6 +73,10 @@ def snap_alpha(rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
     I = rgb.astype(np.float32) / 255.0
     p = alpha.astype(np.float32) / 255.0
     q = np.clip(guided_filter(I, p, r=6, eps=1e-3), 0, 1)
+    # Smooth before tightening: the smoothstep turns per-pixel noise in q into a
+    # wobbly, stair-stepped outline. Blurring first rounds the contour; the
+    # smoothstep still lands the ~2px edge.
+    q = cv2.GaussianBlur(q, (0, 0), 1.2)
     # The guided filter alone leaves a faint haze tail (a halo of its own) and a
     # ~4px ramp; 0.2..0.8 smoothstep lands a clean ~2px anti-aliased edge.
     x = np.clip((q - 0.2) / 0.6, 0, 1)
@@ -130,6 +135,7 @@ def defringe(rgb: np.ndarray, alpha: np.ndarray, zone: int = 16) -> np.ndarray:
 
 
 def punch_backdrop_gaps(rgb: np.ndarray, alpha: np.ndarray, tol: float = 80.0) -> tuple[np.ndarray, np.ndarray]:
+    """Returns (alpha with gaps cleared, keep): keep is a 0..1 opacity cap, 1 away from gaps."""
     """Clear backdrop seen through gaps the model filled in (e.g. between a foot and the body).
 
     A pixel is cut if it matches the backdrop colour (sampled just outside the
@@ -145,7 +151,7 @@ def punch_backdrop_gaps(rgb: np.ndarray, alpha: np.ndarray, tol: float = 80.0) -
     ext = (alpha < 8).astype(np.float32)
     num = cv2.GaussianBlur(rgb.astype(np.float32) * ext[..., None], (0, 0), 25)
     den = cv2.GaussianBlur(ext, (0, 0), 25)[..., None]
-    none = np.zeros(alpha.shape, bool)
+    none = np.ones(alpha.shape, np.float32)
     if den.max() < 1e-3:
         return alpha, none
     ref = num / np.maximum(den, 1e-4)
@@ -196,13 +202,34 @@ def punch_backdrop_gaps(rgb: np.ndarray, alpha: np.ndarray, tol: float = 80.0) -
     gden = cv2.GaussianBlur(g, (0, 0), 15)[..., None]
     gap_ref = np.where(gden > 1e-3, gnum / np.maximum(gden, 1e-4), ref)
     gdist = np.abs(rgb.astype(np.float32) - gap_ref).sum(-1)
-    grow = near & (alpha > 0) & (gdist < part_dist) & (gdist < tol * 2)
+    # "Closer" must mean clearly closer: shadowed metal along a part's edge sits
+    # between the two and, at a plain nearest-wins rule, was cut. The crevice
+    # this exists for is far nearer the gap (4-45 vs 170-260).
+    grow = near & (alpha > 0) & (gdist < GROW_RATIO * part_dist) & (gdist < tol * 2)
     glab, _ = ndimage.label(grow | cut)
     cut |= np.isin(glab, np.unique(glab[cut])) & grow
-    cut = ndimage.binary_dilation(cut, iterations=1)
-    out = alpha.copy()
-    out[cut] = 0
-    return out, cut
+    # Per-pixel decisions give a noisy, jagged outline; smooth the shape itself
+    # (blur + threshold rounds off single-pixel spurs and bites) before use.
+    cut = cv2.GaussianBlur(cut.astype(np.float32), (0, 0), 2.0) > 0.5
+    # Boundary pixels are part backdrop, part metal: neither cut nor kept is right
+    # (kept, they draw a dark line on the part; cut, the edge jags). Both colours
+    # are known here, so unmix: opacity = where the pixel falls between the gap's
+    # backdrop and the local part colour. Only in a thin band round the cut, so
+    # shadowed metal further out stays solid.
+    F = pnum / np.maximum(pden, 1e-4)
+    B = gap_ref
+    FB = F - B
+    t = ((rgb.astype(np.float32) - B) * FB).sum(-1) / np.maximum((FB * FB).sum(-1), 1.0)
+    # Linear unmixing spreads the step over ~3px, which reads as a grey outline;
+    # steepen to ~1px (smoothstep 0.3..0.7), still placed by the photo.
+    t = np.clip((t - 0.3) / 0.4, 0, 1)
+    t = t * t * (3 - 2 * t)
+    keep = np.ones(alpha.shape, np.float32)
+    band = ndimage.binary_dilation(cut, iterations=3) & ~cut
+    keep[band] = t[band]
+    keep[cut] = 0
+    out = np.minimum(alpha, (keep * 255).round().astype(np.uint8))
+    return out, keep
 
 
 def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bool = True,
@@ -249,15 +276,13 @@ def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bo
     s = time.time()
     gap_px = 0
     if decontaminate:
-        a, gap = punch_backdrop_gaps(rgb[by0:by1, bx0:bx1], a)
-        gap_px = int(gap.sum())
+        a, keep = punch_backdrop_gaps(rgb[by0:by1, bx0:bx1], a)
+        gap_px = int((keep < 0.5).sum())
         a = snap_alpha(fg, a)
         # Snapping follows the photo's edges, and backdrop-to-crevice has none, so
-        # it smears opacity back into the gap. Re-apply the cut, softened ~1px so
-        # it anti-aliases.
+        # it smears opacity back into the gap. Re-apply the gap's opacity cap.
         if gap_px:
-            soft = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 0.7)
-            a = np.minimum(a, ((1 - soft) * 255).round().astype(np.uint8))
+            a = np.minimum(a, (keep * 255).round().astype(np.uint8))
         fg = defringe(fg, a)
         fg = edge_colour_from_interior(fg, a)
     t["edges"] = time.time() - s

@@ -34,12 +34,14 @@ Hand the owner the page, never single renders.
 3. **Gap cut** (`punch_backdrop_gaps`). Models fill in openings (between a foot and the body,
    for example). A spot is cut only when it is all three of: close to the *local* backdrop colour, a place
    the model was *unsure* (alpha < 240), and a *pocket* connected to the outside (opening ≥ 8px,
-   seed ≥ 5e-5 of the image). A confirmed gap then **grows** pixel by pixel to whichever side
-   it's closer to, the backdrop seen *through that gap* or the local part colour.
+   seed ≥ 5e-5 of the image). A confirmed gap then **grows** into pixels *clearly* closer
+   (`GROW_RATIO` 0.5) to the backdrop seen *through that gap* than to the local part colour.
+   The cut's shape is smoothed (blur + threshold). Its boundary band is then **unmixed**: since
+   both colours are known there, each pixel's opacity is where it falls between them.
 4. **Snap the edge** (`snap_alpha`). A guided filter puts the upscaled mask edge on the photo's
-   real edge, then a 0.2–0.8 smoothstep gives a ~2px anti-aliased edge. Afterwards the gap
-   cut is **re-applied**: snapping follows photo edges, and backdrop meeting a crevice has none,
-   so it would paint opacity back into the gap.
+   real edge, a light blur rounds off noise, then a 0.2–0.8 smoothstep gives a ~2px
+   anti-aliased edge. Afterwards the gap's opacity cap is **re-applied**: snapping follows photo
+   edges, and backdrop meeting a crevice has none, so it would paint opacity back into the gap.
 5. **Defringe** (`defringe`). Removes the faint magenta-red cast along edges, only where it's faint
    (saturation < ~60), so real red detail survives.
 6. **Edge colour from the interior** (`edge_colour_from_interior`). Refills the edge band with the
@@ -80,6 +82,18 @@ Hand the owner the page, never single renders.
   The crevice matched the former, so growth must use the gap's own colour.
 - **A small seed grown loosely runs along shadow seams.** A 97px notch became an 824px
   slit along a bracket seam. Hence the minimum seed size.
+- **Nearest-wins growth cuts into shadowed metal.** A part's shadowed edge sits between the
+  backdrop and part colours, so the owner saw the cut bite into metal. Growth needs a clear margin
+  (the crevice it exists for scored 4–45 against 170–260).
+- **Any yes/no edge decided per pixel comes out jagged.** That went for the gap's outline and
+  for the general edge tightening (the smoothstep turns photo noise into a wobble). Smooth the
+  mask *before* the hard step, then measure the profile to confirm it's still ~2px.
+- **Pulling a cut back leaves a dark line; pushing it forward bites.** Boundary pixels are a mix
+  of both colours. Neither cut nor keep is right; unmix them. Linear unmixing spreads the step
+  over ~3px and reads as a grey outline, so steepen it (smoothstep 0.3–0.7).
+- **"Very close" means stop pushing.** Each fix for the last defect overshot slightly (v5 cut
+  metal and jagged where v4 hadn't). After every change, look at the edges the *previous*
+  round fixed, not just the one being worked on.
 
 ## Limits
 
