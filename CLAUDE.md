@@ -366,5 +366,6 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [log-audit](skills/log-audit/SKILL.md) — auditing site traffic: an integration broke, a client reports errors from a system you can't see, or a dev drops a log export for a health-and-security sweep; also sizing a facet-crawler challenge threshold
 - [memory-management](skills/memory-management/SKILL.md) — writing, curating, or auditing a memory: qualification, tier, index-entry form, and the commit steps
 - [pom-plus](skills/pom-plus/SKILL.md) — an update round for a POM+ client: the per-round log, performance, bot and search passes, and the quarterly accessibility scan
+- [product-cutout](skills/product-cutout/SKILL.md) — isolating products from their photos for a catalogue or site, in batches on macOS; also a cutout showing a border, coloured rim or dark patch
 - [site-chat](skills/site-chat/SKILL.md) — building or extending an AI chat that answers from a client's own pages and data and brings qualified readers to an advisor, live or as a lead
 - [site-update](skills/site-update/SKILL.md) — a dependency round on a site (Drupal or WordPress); owns patch triage, so also when a patch fails to apply or an edited one seems ignored; and after upgrading ddev
