@@ -79,6 +79,15 @@ close and got -4.2); items the reviewer names with `--force` are always leveled.
 shots (most inverters) are left alone. Premultiplied alpha, so no fringe. `level-report.json`
 gives each decision and why.
 
+**Turning by eye.** `compare.py PAGE --originals SRC --rotate OUT` lets the reviewer drag each
+cutout to turn it (Shift = fine, +-0.1/1 deg buttons, a Guides grid); `serve.py PAGE` serves it on
+the LAN and saves the angles to `PAGE/angles.json`; `level.py IN OUT --white --angles angles.json`
+applies them at full resolution (CSS degrees are clockwise, OpenCV's are not: the sign flips).
+**Share the network URL, never the file:** a page opened as `file://` can't reach the server, and
+the browser blocked its Export download too — the angles had to be rescued with
+`copy(JSON.stringify(angles))` in the console. The page now warns when opened as a file and keeps
+angles in the browser as a backup.
+
 ## The review: rebuild from structure, with vector shapes
 
 Review on the compare page, then zoom 3–4x nearest-neighbour on anything wrong, the photo

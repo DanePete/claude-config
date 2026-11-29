@@ -1,6 +1,6 @@
 """Level cutouts: rotate each product so its dominant edges are truly horizontal/vertical.
 
-Usage: python level.py IN_DIR OUT_DIR [--max 15] [--pad 40] [--white]
+Usage: python level.py IN_DIR OUT_DIR [--max 15] [--pad 40] [--white] [--force "A,B"] [--angles angles.json]
 Writes leveled <name>.png (and .jpg on white with --white) to OUT_DIR, plus
 level-report.json saying what was rotated, by how much, and why others weren't.
 
@@ -221,6 +221,7 @@ def main() -> None:
     ap.add_argument("--min", type=float, default=0.3, help="smaller tilts are left alone")
     ap.add_argument("--pad", type=int, default=40)
     ap.add_argument("--white", action="store_true")
+    ap.add_argument("--angles", help="angles.json from the review page (compare.py --rotate): apply those instead of measuring")
     ap.add_argument("--force", default="", help="comma list of names the reviewer says are tilted: always level (split rule)")
     ap.add_argument("--verticals", default="", help="comma list of names to level by vertical edges (perspective views)")
     a = ap.parse_args()
@@ -228,8 +229,22 @@ def main() -> None:
     a.verticals = {v.strip() for v in a.verticals.split(",") if v.strip()}
     a.force = {v.strip() for v in a.force.split(",") if v.strip()}
     report = {}
+    manual = json.loads(Path(a.angles).read_text()) if a.angles else None
     for p in sorted(a.src.glob("*.png")):
         rgba = np.array(Image.open(p).convert("RGBA"))
+        if manual is not None:
+            # Angles set by eye on the review page (compare.py --rotate): CSS degrees,
+            # clockwise; OpenCV's positive is counter-clockwise, hence the sign flip.
+            d = float(manual.get(p.stem, 0))
+            out = rotate_rgba(rgba, -d, a.pad) if abs(d) >= 0.01 else rgba
+            Image.fromarray(out, "RGBA").save(a.dst / p.name)
+            if a.white:
+                im = Image.fromarray(out, "RGBA"); bg = Image.new("RGB", im.size, "white")
+                bg.paste(im, mask=im.getchannel("A")); bg.save(a.dst / f"{p.stem}.jpg", quality=92)
+            report[p.stem] = {"rotated_deg": round(-d, 2), "why": "set by eye on the review page" if d else "unchanged"}
+            if d:
+                print(f"{p.stem}: turned {d:+.2f} deg clockwise (set by eye)", flush=True)
+            continue
         parts = objects(rgba[..., 3])
         if len(parts) > 1:
             # Several separate items (two fuses, two fans): measured together the level
