@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from rembg import new_session, remove
 import cv2
 from scipy import ndimage
@@ -313,7 +313,9 @@ def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bo
             white: bool = False, dump: Path | None = None) -> dict:
     t = {}
     s = time.time()
-    img = Image.open(path).convert("RGB")
+    # Honour the EXIF rotation flag: Vision does, so without this a photo stored
+    # sideways (orientation 6) got masks rotated against its pixels.
+    img = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
     rgb = np.array(img)
     h, w = rgb.shape[:2]
 
@@ -331,6 +333,30 @@ def process(path: Path, out_dir: Path, session, pad: int = 40, decontaminate: bo
                 keep |= region
                 instances.append(region)
     t["vision"] = time.time() - s
+    if not keep.any() and isinstance(session, HRModel):
+        # Vision found nothing usable (clear tubing; a part it merged with the note;
+        # a thin cable). Segment the whole frame and keep the object by elimination:
+        # drop note-coloured pieces and pieces touching the frame edge (tripod legs,
+        # backdrop, stray objects), keep the largest remaining piece and any of
+        # comparable size. Flagged in the result so review looks at it first.
+        full = session.segment(rgb) > 0.5
+        lab, n = ndimage.label(full)
+        cands = []
+        for i, sl in enumerate(ndimage.find_objects(lab), 1):
+            comp = lab == i
+            area = int(comp.sum())
+            if area < 0.002 * comp.size or is_sticky_note(rgb, comp):
+                continue
+            if comp[0].any() or comp[-1].any() or comp[:, 0].any() or comp[:, -1].any():
+                continue
+            cands.append((area, comp))
+        if cands:
+            big = max(a_ for a_, _ in cands)
+            for a_, comp in cands:
+                if a_ >= 0.25 * big:
+                    keep |= comp
+                    instances.append(comp)
+            t["fallback"] = "whole-frame (Vision found nothing)"
     if not keep.any():
         return {"name": path.name, "error": "nothing found"}
 

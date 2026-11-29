@@ -133,6 +133,11 @@ Colours of every changed region are redone from the untouched photo.
 - **Earlier lessons still true:** a visible border is colour bleed, not a bad outline; copy colour
   from a blurred interior average (nearest-pixel copy streaks); a fringe and real red detail share
   a hue but not a saturation; filenames have spaces (split Vision's output on lines).
+- **Batch failures on the first full run (4 of ~80):** a photo stored sideways (EXIF orientation 6)
+  — Vision honours the flag, so load with `ImageOps.exif_transpose` or the masks are rotated
+  against the pixels; and three where Vision found nothing usable (clear tubing, a fuse block it
+  merged with the note, a thin cable). Fallback: segment the whole frame with HR, drop note-coloured
+  and frame-edge pieces, keep the largest and any of comparable size. Results flag `fallback`.
 
 ## Limits
 
