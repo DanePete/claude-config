@@ -34,10 +34,12 @@ $PY templates/product-cutout/dropbox_batch.py "/Path/To/_FINAL" [--first] [--dry
   `<name>.box.json` (where the cutout sits in the source photo, plus the source path).
 - `compare.py`: **original on the left, newest version only** beside it, background switchable
   (white/black/grey/checker/custom), click to zoom. Older iterations side by side are noise.
-- `dropbox_batch.py`: for each product folder under the root **with no cutout folder yet**
-  (any subfolder starting "cutou" — hand-made cutouts live there and are left alone), cut out every
-  top-level JPG and upload to `<product>/Cutout/<same name>.png|.jpg`. Uploads use mode "add":
-  nothing in Dropbox is overwritten. `--first` = test run on one folder. Token:
+- `dropbox_batch.py`: cut out every top-level JPG in each product folder and upload to
+  `<product>/Cutout/<same name>.png|.jpg`. A manifest (`~/.cache/product-cutout/batch/manifest.json`)
+  separates **handmade** folders (had a cutout folder before our first run — never touched, not
+  even with `--redo`) from **ours** (skipped by default; `--redo [--only NAME]` replaces our files).
+  Without it, every folder looks hand-made after one run and a re-run can't tell its own work from
+  the designer's. Normal uploads use mode "add" (never overwrite). `--first` = test run on one folder. Token:
   `DROPBOX_ACCESS_TOKEN` in `~/.config/product-cutout/keys` (chmod 600, outside every repo; console
   tokens expire in ~4h). Full-Dropbox tokens see the whole account: touch only the folder named.
 
