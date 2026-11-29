@@ -74,7 +74,7 @@ if(D.rotate){
   document.getElementById('rotctl').style.display='';
   document.getElementById('hint').textContent='Drag an image to turn it (Shift = fine). Double-click for full size.';
   if(location.protocol==='file:'){const st=document.getElementById('status');
-    st.innerHTML='<b style="color:#ff8a8a">Opened as a local file: angles can\'t reach the server. Use the network link, or Export.</b>';}
+    st.innerHTML='<b style="color:#ff8a8a">Opened as a local file: angles cannot reach the server. Use the network link, or Export.</b>';}
   try{Object.assign(angles,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}
   fetch('angles.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{Object.assign(angles,j)}).catch(()=>{})
     .finally(()=>Object.keys(angles).forEach(show));
@@ -139,7 +139,16 @@ def main() -> None:
                 originals[f.stem] = f.name
     data = json.dumps({"images": images, "variants": [v.name for v in variants], "has": has,
                        "originals": originals, "rotate": rotate})
-    (page_dir / "compare.html").write_text(PAGE.replace("__DATA__", data))
+    html = PAGE.replace("__DATA__", data)
+    (page_dir / "compare.html").write_text(html)
+    # A stray apostrophe once broke the whole script and the page rendered empty.
+    import re, shutil as _sh, subprocess, tempfile
+    if _sh.which("node"):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as t:
+            t.write(re.search(r"<script>(.*)</script>", html, re.S).group(1))
+        r = subprocess.run(["node", "--check", t.name], capture_output=True, text=True)
+        if r.returncode:
+            sys.exit("compare.html script has a syntax error:\n" + r.stderr)
     print(page_dir / "compare.html")
 
 
