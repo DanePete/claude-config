@@ -178,6 +178,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   keeping a warm store from being wiped by a full cache flush
 - **Edge TTL apart from the browser TTL** — `vendor/augustash/claude-config/memory/drupal/edge-ttl-vs-tag-purge.md`  
   giving one page a shorter edge TTL, or the edge a longer one than browsers; and why TTL beats tag-purge
+- **A Pantheon listing never purges on a list change** — `vendor/augustash/claude-config/memory/drupal/pantheon-list-tags-never-purge.md`  
+  a listing or list-built JSON stays stale at the edge for hours after content edits, while visible items do update
 - **A Solr core keeps documents under an old site hash** — `vendor/augustash/claude-config/memory/drupal/solr-stale-site-hash.md`  
   a Search API view returns far more results than the site has content, while status says 100% and clear + reindex change nothing
 - **Solr rejects every document with "inconsistent index options"** — `vendor/augustash/claude-config/memory/drupal/solr-inconsistent-index-options.md`  
