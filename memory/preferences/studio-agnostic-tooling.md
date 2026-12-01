@@ -16,10 +16,11 @@ The test is who runs the file. A file inside a studio's own directory (`ashenray
 `augustash/`) is only used for that studio, so it may name it. Shared tooling is used by
 whichever studio picks it up, so it names neither.
 
-**Why:** claude-config serves both studios. When a skill names one of them, it either reads as
-wrong on the other studio's sites or grows an exception clause. Keeping studio facts in memory
-leaves one place to change when a studio's offering, mark or site list changes. The procedure
-itself never has to change.
+**Why:** the concern is names, not process. Both studios share this tooling freely and do the
+same work. Even POM and AshenRayne's monthly rounds are the same passes under different names.
+What we're avoiding is one studio's name turning up in the other's work, mostly AshenRayne
+showing up in August Ash material. Don't build machinery to separate the studios' procedures;
+there's little to separate.
 
 **How to apply:**
 
