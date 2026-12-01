@@ -41,6 +41,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Data gets the house treatment](memory/preferences/house-data-treatments.md) — before rendering a phone number or email on any site, mock or proposal; settled across projects
 - [Check what already exists before writing code we maintain](memory/preferences/prefer-existing-tooling.md) — before building a cron, queue, cleanup or expiry mechanism; and before reporting a setting as unconfigured
 - [Memory structure](memory/preferences/memory-structure.md) — topic/specific.md layout and organization rules
+- [Skills and tooling stay studio-agnostic](memory/preferences/studio-agnostic-tooling.md) — before naming either studio in a skill or template, or writing a step that differs by studio
 - [Reference scripts, don't embed](memory/preferences/reference-scripts-not-embeds.md) — scripts live in templates/ and are linked by path, never pasted into a note
 - [DDEV workflow](memory/preferences/ddev-workflow.md) — always use ddev for CLI commands
 - [ddev Mutagen sync lag](memory/preferences/ddev-mutagen-sync-lag.md) — a file written inside the container reads stale on the host, so the command looks like it failed

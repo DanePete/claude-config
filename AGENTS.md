@@ -18,6 +18,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before building a cron, queue, cleanup or expiry mechanism; and before reporting a setting as unconfigured
 - **Memory structure** — `vendor/augustash/claude-config/memory/preferences/memory-structure.md`  
   topic/specific.md layout and organization rules
+- **Skills and tooling stay studio-agnostic** — `vendor/augustash/claude-config/memory/preferences/studio-agnostic-tooling.md`  
+  before naming either studio in a skill or template, or writing a step that differs by studio
 - **Reference scripts, don't embed** — `vendor/augustash/claude-config/memory/preferences/reference-scripts-not-embeds.md`  
   scripts live in templates/ and are linked by path, never pasted into a note
 - **DDEV workflow** — `vendor/augustash/claude-config/memory/preferences/ddev-workflow.md`  

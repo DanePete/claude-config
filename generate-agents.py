@@ -180,6 +180,33 @@ def cross_reference_warnings():
     return warnings
 
 
+STUDIO_RE = re.compile(r"august\s?ash|ashen\s?rayne", re.I)
+
+
+def studio_name_warnings():
+    """Skills and templates that name a studio (see memory/preferences/studio-agnostic-tooling.md).
+
+    A warning, not an error: the hits that predate the rule are a backlog cleared as
+    files are next edited. Matched on prose, so the package's own `augustash/` vendor
+    path and composer name are skipped.
+    """
+    warnings = []
+    files = sorted(SCRIPT_DIR.glob("skills/**/*")) + sorted(SCRIPT_DIR.glob("templates/**/*"))
+    for path in files:
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        text = re.sub(r"augustash/", "", text, flags=re.I)
+        hits = len(STUDIO_RE.findall(text))
+        if hits:
+            rel = path.relative_to(SCRIPT_DIR).as_posix()
+            warnings.append(f"{rel} names a studio {hits}× — skills and templates stay studio-agnostic")
+    return warnings
+
+
 def extract_entries(text):
     """Yield (title, path, description) from the memory index section."""
     in_section = False
@@ -277,7 +304,7 @@ def main():
         print("Fix CLAUDE.md and rerun; AGENTS.md was not written.", file=sys.stderr)
         return 1
 
-    for warning in cross_reference_warnings():
+    for warning in cross_reference_warnings() + studio_name_warnings():
         print(f"Warning: {warning}", file=sys.stderr)
 
     entries = list(extract_entries(text))
