@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Combine several sites' maintenance records into one file, and split a returned one back.
+
+  combine.py build OUT.html CODE=record.html [CODE=record.html ...] [--title T] [--strip-pom]
+  combine.py split COMBINED.html OUTDIR      (writes OUTDIR/<code>/<record file>)
+
+One file, a site bar of client codes across the top (client-report §7, "Several sites, one
+file"), and each record embedded whole in its own srcdoc frame, so every record keeps its own
+CSS, script and POM+ bar untouched. Picking a site swaps the frame. An open POM+ pass follows
+the site bar ("POM+ is a state, not a place").
+
+Save works from any site: a bridge script added to each embedded record hooks the template's
+`record:snapshot` event and replaces the record's saved copy with the whole combined file,
+that record's choices included. Each record therefore saves the combined file under its name;
+the other sites carry what they held when last saved. `split` pulls every record back out of
+a returned copy, choices and typed answers intact, under its original file name.
+
+--strip-pom builds the client copy: each record's <aside class="pom"> and dialog.rules are
+removed first (the skill's "client copy can drop POM+ wholesale").
+
+Self-contained output: nothing loads from the network.
+"""
+import html, json, re, sys, os
+
+BRIDGE = r"""
+<script>
+/* combine.py bridge: lets this record save the whole combined file. */
+(function(){
+  var P=window.parent; if(!P||P===window) return;
+  document.addEventListener('record:snapshot',function(e){
+    var site=P.__combined.siteOf(window);
+    var root=e.detail.root, mine='<!DOCTYPE html>\n'+root.outerHTML;
+    var doc=new DOMParser().parseFromString(P.__combined.build(site,mine),'text/html');
+    [].slice.call(root.attributes).forEach(function(a){root.removeAttribute(a.name)});
+    [].slice.call(doc.documentElement.attributes).forEach(function(a){root.setAttribute(a.name,a.value)});
+    root.innerHTML=doc.documentElement.innerHTML;
+  });
+})();
+</script>
+"""
+
+NAME_PATTERNS = [
+    # Template: the saved file is named after the page; inside a frame that would be "srcdoc".
+    (r"var name=decodeURIComponent\(location\.pathname\.split\('/'\)\.pop\(\)\|\|'([^']*)'\);",
+     "var name=(window.parent!==window&&window.parent.__combined&&window.parent.__combined.name)||decodeURIComponent(location.pathname.split('/').pop()||'\\1');"),
+]
+
+WRAPPER_CSS = """
+:root{--bar:#14305f;--bar-ink:#fff;--bar-muted:rgba(255,255,255,.72);--bar-h:52px}
+html,body{margin:0;height:100%;background:#fff}
+body{display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.site-bar{flex:none;height:var(--bar-h);background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:20px;padding:0 clamp(16px,4vw,48px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.site-bar .client{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bar-muted);white-space:nowrap}
+.site-bar ul{display:flex;gap:6px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.site-bar ul::-webkit-scrollbar{display:none}
+.site-bar button{font:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--bar-muted);background:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.site-bar button:hover{color:var(--bar-ink);background:rgba(255,255,255,.08)}
+.site-bar button[aria-current="page"]{color:var(--bar);background:var(--bar-ink)}
+.site-bar button:focus-visible{outline:2px solid #e0a040;outline-offset:2px}
+.frames{flex:1;position:relative}
+.frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+.frames iframe.is-active{display:block}
+@media (max-width:720px){.site-bar{gap:12px}.site-bar .client{display:none}}
+"""
+
+HEAD_JS = """
+// Defined before any record frame loads, so a record can read the file name and save through it.
+window.__combined={
+  frames:function(){return [].slice.call(document.querySelectorAll('.frames iframe'));},
+  frameOf:function(site){return this.frames().filter(function(f){return f.dataset.site===site})[0];},
+  name:null,
+  siteOf:function(w){var f=this.frames().filter(function(f){return f.contentWindow===w})[0];return f&&f.dataset.site;},
+  // The file as it stands: each record's last saved copy, the saving record's fresh one.
+  build:function(site,html){
+    var self=this; self.frameOf(site).setAttribute('srcdoc',html);
+    var out=document.documentElement.cloneNode(true);
+    [].forEach.call(out.querySelectorAll('.frames iframe'),function(x){
+      x.classList.remove('is-active');x.setAttribute('srcdoc',self.frameOf(x.dataset.site).getAttribute('srcdoc'));
+    });
+    [].forEach.call(out.querySelectorAll('.site-bar button'),function(b){b.removeAttribute('aria-current')});
+    return '<!DOCTYPE html>\\n'+out.outerHTML;
+  }
+};
+"""
+
+WRAPPER_JS = """
+(function(){
+  var C=window.__combined, frames=C.frames(), tabs=[].slice.call(document.querySelectorAll('.site-bar button'));
+  var openPass=null, active=null;
+  function openIn(site){
+    try{var t=C.frameOf(site).contentDocument.querySelector('.pom-tab[aria-expanded="true"]');return t?t.getAttribute('aria-controls'):null;}catch(e){return null;}
+  }
+  function show(site,push){
+    var f=C.frameOf(site); if(!f||site===active) return;
+    if(active)openPass=openIn(active); // read the pass from the site being left
+    active=site;
+    frames.forEach(function(x){x.classList.toggle('is-active',x===f)});
+    tabs.forEach(function(t){if(t.dataset.site===site)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+    // POM+ is a state: the new site opens on the same pass.
+    try{
+      var d=f.contentDocument, cur=d.querySelector('.pom-tab[aria-expanded="true"]');
+      if(openPass){var t=d.querySelector('.pom-tab[aria-controls="'+openPass+'"]')||d.querySelector('.pom-tab');if(t&&t!==cur)t.click();}
+      else if(cur){var c=d.querySelector('#'+cur.getAttribute('aria-controls')+' .pom-close');if(c)c.click();}
+    }catch(e){}
+    if(push&&history.replaceState)history.replaceState(null,'','#'+site);
+  }
+  tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.site,true)})});
+  var start=(location.hash||'').slice(1);
+  show(C.frameOf(start)?start:frames[0].dataset.site,false);
+})();
+"""
+
+
+def strip_pom(doc):
+    doc = re.sub(r'<aside class="pom".*?</aside>\s*', '', doc, flags=re.S)
+    doc = re.sub(r'<dialog class="rules".*?</dialog>\s*', '', doc, flags=re.S)
+    return doc
+
+
+def prepare(doc):
+    for pat, rep in NAME_PATTERNS:
+        doc = re.sub(pat, rep, doc)
+    i = doc.rfind('</body>')
+    if i < 0:
+        sys.exit('record has no </body>')
+    return doc[:i] + BRIDGE + doc[i:]
+
+
+def build(out, pairs, title=None, strip=False):
+    sites = []
+    for p in pairs:
+        code, path = p.split('=', 1)
+        doc = open(path).read()
+        if strip:
+            doc = strip_pom(doc)
+        sites.append((code.strip(), os.path.basename(path), prepare(doc)))
+    name = os.path.basename(out)
+    title = title or os.path.splitext(name)[0]
+    client = title.split(' Website Maintenance')[0]
+    bar = ''.join(f'<li><button type="button" data-site="{c.lower()}">{html.escape(c)}</button></li>' for c, _, _ in sites)
+    frames = ''.join(
+        f'<iframe data-site="{c.lower()}" data-file="{html.escape(f)}" title="{html.escape(c)} maintenance record" '
+        f'srcdoc="{html.escape(d, quote=True)}"></iframe>\n' for c, f, d in sites)
+    page = (f'<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{html.escape(title)}</title>\n'
+            f'<!-- Built by claude-config templates/client-report/combine.py; split a returned copy with `combine.py split`. -->\n'
+            f'<style>{WRAPPER_CSS}</style>\n<script>{HEAD_JS.replace("name:null", "name:" + json.dumps(name))}</script>\n</head>\n<body data-file="{html.escape(name)}">\n'
+            f'<nav class="site-bar" aria-label="Sites"><span class="client">{html.escape(client)}</span><ul>{bar}</ul></nav>\n'
+            f'<div class="frames">\n{frames}</div>\n<script>{WRAPPER_JS}</script>\n</body>\n</html>\n')
+    open(out, 'w').write(page)
+    print(f'wrote {out}: {len(sites)} sites, {len(page):,} bytes')
+
+
+def split(path, outdir):
+    t = open(path).read()
+    os.makedirs(outdir, exist_ok=True)
+    for m in re.finditer(r'<iframe data-site="([^"]+)" data-file="([^"]+)"[^>]*?srcdoc="([^"]*)"', t, re.S):
+        doc = html.unescape(m.group(3))
+        # The bridge comes back with each saved record; the name patch stays (it falls back outside a frame).
+        doc = re.sub(r'\s*<script>\s*/\* combine\.py bridge:.*?</script>', '', doc, flags=re.S)
+        d = os.path.join(outdir, m.group(1))  # per site: two records can share a file name
+        os.makedirs(d, exist_ok=True)
+        f = os.path.join(d, html.unescape(m.group(2)))
+        open(f, 'w').write(doc)
+        print('wrote', f)
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if not a or a[0] not in ('build', 'split'):
+        sys.exit(__doc__)
+    if a[0] == 'split':
+        split(a[1], a[2])
+    else:
+        strip = '--strip-pom' in a
+        a = [x for x in a if x != '--strip-pom']
+        title = None
+        if '--title' in a:
+            i = a.index('--title'); title = a[i + 1]; del a[i:i + 2]
+        build(a[1], a[2:], title, strip)

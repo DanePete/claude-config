@@ -1184,10 +1184,14 @@ from local49's October 2026 record.
   page opens on the bar's ground.
 
 **Several sites, one file.** A client with several sites gets one combined record built by
-`templates/client-report/combine.py` (⚠ not in this package yet: it was built for metro and
-never committed here, so extract it the next time a combined record is built): a site bar of client codes across the top (not domains;
-a row of *.com*s is noise), each site's own record underneath, and a returned copy splits back
-into each site's record. Each site keeps its own POM+ bar, which follows the site bar.
+[templates/client-report/combine.py](../../templates/client-report/combine.py): a site bar of client
+codes across the top (not domains; a row of *.com*s is noise), and each site's own record embedded
+whole in its own frame, so its styles, script and POM+ bar work untouched. An open POM+ pass
+follows the site bar. Saving from any site writes the whole combined file (a bridge hooks the
+record's `record:snapshot`), so a record must fire that event: the current template does, and an
+older record needs it added. `combine.py split` returns each record, choices intact, to
+`<dir>/<code>/`. `--strip-pom` builds the client copy. Rebuilt on the MAC 2026.12 round after the
+October tool (which rescoped every site's CSS into one page) was lost uncommitted.
 
 
 The standing parts our docs are built from. Each one was settled through review, so
