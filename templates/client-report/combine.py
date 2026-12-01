@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Combine several sites' maintenance records into one file, and split a returned one back.
 
-  combine.py build OUT.html CODE=record.html [CODE=record.html ...] [--title T] [--strip-pom]
+  combine.py build OUT.html CODE=record.html [CODE=record.html ...] [--title T] [--label L] [--strip-pom]
   combine.py split COMBINED.html OUTDIR      (writes OUTDIR/<code>/<record file>)
 
 One file, a site bar of client codes across the top (client-report §7, "Several sites, one
@@ -50,7 +50,7 @@ WRAPPER_CSS = """
 html,body{margin:0;height:100%;background:#fff}
 body{display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .site-bar{flex:none;height:var(--bar-h);background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:20px;padding:0 clamp(16px,4vw,48px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
-.site-bar .client{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bar-muted);white-space:nowrap}
+.site-bar .client{font-size:19px;font-weight:800;letter-spacing:.01em;color:var(--bar-ink);white-space:nowrap;padding-right:20px;border-right:1px solid rgba(255,255,255,.22)}
 .site-bar ul{display:flex;gap:6px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
 .site-bar ul::-webkit-scrollbar{display:none}
 .site-bar button{font:inherit;font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--bar-muted);background:none;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
@@ -60,7 +60,7 @@ body{display:flex;flex-direction:column;font-family:system-ui,-apple-system,"Seg
 .frames{flex:1;position:relative}
 .frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
 .frames iframe.is-active{display:block}
-@media (max-width:720px){.site-bar{gap:12px}.site-bar .client{display:none}}
+@media (max-width:720px){.site-bar{gap:12px}.site-bar .client{font-size:16px;padding-right:12px}}
 """
 
 HEAD_JS = """
@@ -111,6 +111,17 @@ WRAPPER_JS = """
 """
 
 
+def parent_label(client):
+    """The parent of the site menu: a long client name becomes its initials plus "Portfolio"
+    ("Metropolitan Airports Commission" -> "MAC Portfolio"), set large so it reads as the parent,
+    not one more tab (Kaza, MAC 2026.12). Short names stay as they are, with "Portfolio"."""
+    if len(client) > 18:
+        initials = ''.join(w[0] for w in client.split() if w[:1].isupper())
+        if len(initials) >= 2:
+            client = initials
+    return f'{client} Portfolio'
+
+
 def strip_pom(doc):
     doc = re.sub(r'<aside class="pom".*?</aside>\s*', '', doc, flags=re.S)
     doc = re.sub(r'<dialog class="rules".*?</dialog>\s*', '', doc, flags=re.S)
@@ -126,7 +137,7 @@ def prepare(doc):
     return doc[:i] + BRIDGE + doc[i:]
 
 
-def build(out, pairs, title=None, strip=False):
+def build(out, pairs, title=None, strip=False, label=None):
     sites = []
     for p in pairs:
         code, path = p.split('=', 1)
@@ -136,7 +147,7 @@ def build(out, pairs, title=None, strip=False):
         sites.append((code.strip(), os.path.basename(path), prepare(doc)))
     name = os.path.basename(out)
     title = title or os.path.splitext(name)[0]
-    client = title.split(' Website Maintenance')[0]
+    client = label or parent_label(title.split(' Website Maintenance')[0])
     bar = ''.join(f'<li><button type="button" data-site="{c.lower()}">{html.escape(c)}</button></li>' for c, _, _ in sites)
     frames = ''.join(
         f'<iframe data-site="{c.lower()}" data-file="{html.escape(f)}" title="{html.escape(c)} maintenance record" '
@@ -174,7 +185,9 @@ if __name__ == '__main__':
     else:
         strip = '--strip-pom' in a
         a = [x for x in a if x != '--strip-pom']
-        title = None
+        title = label = None
         if '--title' in a:
             i = a.index('--title'); title = a[i + 1]; del a[i:i + 2]
-        build(a[1], a[2:], title, strip)
+        if '--label' in a:
+            i = a.index('--label'); label = a[i + 1]; del a[i:i + 2]
+        build(a[1], a[2:], title, strip, label)

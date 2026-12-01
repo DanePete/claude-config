@@ -1190,7 +1190,9 @@ whole in its own frame, so its styles, script and POM+ bar work untouched. An op
 follows the site bar. Saving from any site writes the whole combined file (a bridge hooks the
 record's `record:snapshot`), so a record must fire that event: the current template does, and an
 older record needs it added. `combine.py split` returns each record, choices intact, to
-`<dir>/<code>/`. `--strip-pom` builds the client copy. Rebuilt on the MAC 2026.12 round after the
+`<dir>/<code>/`. `--strip-pom` builds the client copy. The bar opens on the parent's name, set
+larger than the site codes: a long client name is abbreviated to its initials plus *Portfolio*
+(*MAC Portfolio*, Kaza, MAC 2026.12); `--label` overrides it. Rebuilt on the MAC 2026.12 round after the
 October tool (which rescoped every site's CSS into one page) was lost uncommitted.
 
 
