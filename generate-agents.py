@@ -180,9 +180,13 @@ def cross_reference_warnings():
     return warnings
 
 
-# Prose names only. The lowercase org/package identifier `augustash` (the GitHub org, the
-# vendor path, com.augustash.*) is the package's own name, not branding, so it isn't matched.
-STUDIO_RE = re.compile(r"august[\s_-]ash|ashen[\s_-]?rayne|augustash\.com", re.I)
+# Any studio name, lowercase too. Paths and identifiers that must stay literal (the
+# vendor path `augustash/claude-config`, a GitHub org URL, `com.augustash.*`) are not
+# matched; neither is a WordPress plugin's `Author:` header (Kaza: fine to leave).
+STUDIO_RE = re.compile(
+    r"(?<![/.])\b(?:august[\s_-]?ash|ashen[\s_-]?rayne)\b(?!/)", re.I
+)
+AUTHOR_LINE_RE = re.compile(r"^\s*\*?\s*Author:", re.M | re.I)
 STUDIO_DIR_RE = re.compile(r"august[\s_-]?ash|ashen[\s_-]?rayne", re.I)
 
 
@@ -190,8 +194,7 @@ def studio_name_warnings():
     """Skills and templates that name a studio (see memory/preferences/studio-agnostic-tooling.md).
 
     A warning, not an error: the hits that predate the rule are a backlog cleared as
-    files are next edited. Matched on prose names, so the package's own `augustash`
-    identifier (vendor path, GitHub org) is not a hit.
+    files are next edited. Paths and identifiers that must stay literal are skipped.
     """
     warnings = []
     files = sorted(SCRIPT_DIR.glob("skills/**/*")) + sorted(SCRIPT_DIR.glob("templates/**/*"))
@@ -205,6 +208,7 @@ def studio_name_warnings():
             text = path.read_text()
         except (UnicodeDecodeError, OSError):
             continue
+        text = "\n".join(l for l in text.splitlines() if not AUTHOR_LINE_RE.match(l))
         hits = len(STUDIO_RE.findall(text))
         if hits:
             rel = path.relative_to(SCRIPT_DIR).as_posix()

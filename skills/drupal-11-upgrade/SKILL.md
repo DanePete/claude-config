@@ -510,7 +510,7 @@ least afford to break. Fix the removed APIs; leave the rest.
 None of the above is testable until the theme/module assets recompile, and on an
 older site the build is usually broken before you start.
 
-- **`ddev gulp ddev` can never work.** In the augustash gulpfile `exports.ddev`
+- **`ddev gulp ddev` can never work.** In our theme gulpfile `exports.ddev`
   is the *host-side* task — it shells out to `ddev describe -j`. Run inside the
   container that returns "You executed a ddev command…", and the failure surfaces
   as `SyntaxError: Unexpected token 'Y', "You execut"... is not valid JSON`, which

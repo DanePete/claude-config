@@ -710,7 +710,7 @@ The general shape is a parent class gaining a constructor arg or a property type
 which is invisible to static analysis and fatal at render. **11.4** did exactly
 this to `ImageFormatter` (an 11th constructor arg); exo's image formatters
 WSODed on it until exo 2.0.29, so on an older exo the fix is to bump it. Grep our custom and
-augustash modules for `__construct` overrides that call `parent::__construct()`
+in-house contrib modules for `__construct` overrides that call `parent::__construct()`
 with a positional list whenever core's minor moves.
 
 ### Don't inherit someone else's warning

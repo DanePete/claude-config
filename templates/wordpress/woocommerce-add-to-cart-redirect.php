@@ -2,6 +2,7 @@
 /**
  * Plugin Name: Add to cart redirect
  * Description: Redirects after a non-AJAX add to cart, so a refresh or Back can't add the item again.
+ * Author: August Ash
  * Version: 1.0.0
  *
  * WHY THIS EXISTS
