@@ -102,7 +102,7 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Quote the tooling, not the minutes** — `vendor/augustash/claude-config/memory/pricing/quote-the-tooling.md`  
   before putting hours on a Work row, especially when our module or harness makes the fix quick
 
-## August Ash standards
+## Standards
 
 - **How standards work** — `vendor/augustash/claude-config/memory/standards/how-they-work.md`  
   every update round, before writing a standard, or when a dev wants to override one

@@ -27,7 +27,7 @@ TOPIC_TITLES = {
     "drupal": "Drupal",
     "wordpress": "WordPress",
     "augustash": "Augustash internal modules",
-    "standards": "August Ash standards",
+    "standards": "Standards",
     "pom": "Augustash internal modules",
 }
 

@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-# August Ash standards
+# Standards
 
 A standard is the baseline every site we maintain should run with: a setting, a module, a
 config shape. Each one is a memory in `memory/standards/`, listed under *August Ash

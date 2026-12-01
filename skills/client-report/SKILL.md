@@ -1448,7 +1448,7 @@ today?"*): it's an ask in disguise, and it was cut. Scoping starts when they rea
 out.
 
 **Verify every link before it goes in.** Fetch it and read the page title. When
-Cloudflare answers a script with 403, as augustash.com does, load it in the headless
+Cloudflare answers a script with 403, as many sites behind it do, load it in the headless
 browser. A pricing or renewal link that 404s in a client's hands undoes the note it
 sits in.
 

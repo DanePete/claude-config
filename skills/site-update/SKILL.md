@@ -682,9 +682,9 @@ curl -sk -c "$J" -b "$J" -o /tmp/o.html -w '%{http_code}\n' "https://<site>.ddev
 grep -oiE "the website encountered|TypeError|ArgumentCountError" /tmp/o.html
 ```
 
-### Apply the August Ash standards
+### Apply the standards
 
-Every round, on every plan, walk the *August Ash standards* in the index
+Every round, on every plan, walk the *Standards* in the index
 ([how standards work](../../memory/standards/how-they-work.md)). Apply any standard
 the site is missing, each in its own commit, unless the project's
 `.claude/memory/standards-overrides.md` declines it. Some standards are a fix to the

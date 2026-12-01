@@ -754,7 +754,7 @@ curl cannot tell that from a broken query.
       see a submit handler fataling. Locally, set captcha test keys, unlock antibot
       and keep mail off the client's SMTP first:
       [local-form-submission](../../memory/drupal/local-form-submission.md).
-- [ ] The August Ash standards walked (site-update Phase 5), the
+- [ ] The standards walked (site-update Phase 5), the
       [sitemap base URL](../../memory/standards/sitemap-base-url.md) included
 - [ ] Checkout exercised — via the `manual` gateway in tests, and by hand for
       real gateways, which tests deliberately never touch

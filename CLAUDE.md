@@ -82,7 +82,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [A legacy URL's pageviews say nothing about the words in it](memory/preferences/traffic-count-is-not-a-search-signal.md) — before citing an old URL's traffic as evidence for a word, a label, a slug or a heading
 - [Prove code is dead against its consumers](memory/preferences/prove-code-is-dead.md) — before deleting code that looks dead, or concluding a change is a no-op because saved state is unchanged
 
-#### August Ash standards
+#### Standards
 
 - [How standards work](memory/standards/how-they-work.md) — every update round, before writing a standard, or when a dev wants to override one
 - [Outbound call timeouts](memory/standards/outbound-call-timeouts.md) — any call to a vendor during a page request; also php-slow led by a third-party call, or workers maxing out
