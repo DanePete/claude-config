@@ -91,6 +91,15 @@ skip the import and a later `cex` silently blanks the whole `config-dev/` folder
 See
 [config-split-export-wipes-folder](../../memory/drupal/config-split-export-wipes-folder.md).
 
+**Pull the fresh DB here, before the update, never after it.** `ddev db -f` finishes with
+`drush deploy`, which runs `updb` and then `cim`. Pulled on top of already-updated code, the
+update hooks write their config and the import immediately puts the committed copy back.
+`config:status` then reports no differences, the hooks are marked done, and the change is
+simply gone. On metro (2026-12-01) that erased metatag's 403/404 defaults and
+search_api_attachments' debug-key rename. If it has happened, re-run the hook functions
+named in the pull's log (`require_once` the `.install` or `.post_update.php` file and call
+them) and `cex`.
+
 **If `cim` itself dies, read the error text before assuming which one it is** —
 three distinct failures look alike, all leave config half-applied, and two of
 them are "fixed" by re-running, which teaches the wrong lesson:
