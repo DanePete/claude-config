@@ -830,10 +830,11 @@ An mu-plugin written to work around a contrib bug is exactly the carried fix
 Phase 2 talks about, and a version bump is when to re-check it. Read the new
 release's code, not its changelog:
 [carried-fix-obsolete-check](../../memory/augustash/carried-fix-obsolete-check.md).
-On the 2026-08-26 round AIOSEO Pro went 5.0.0.1 → 5.0.1 with
-[the REST-head null](../../memory/wordpress/aioseo-rest-head-null-ajax-cron.md)
-still unfixed at both ends, so the guard stayed and its "verified against"
-note moved forward — cheap, and it stops the next round re-deriving it.
+On atr the AIOSEO REST-head guard was re-checked this way for three rounds
+and kept, its "verified against" note moving forward each time. Then 5.0.6
+null-checked `aioseo()->head` in the REST controller itself, so the 2026-12-01
+round deleted the mu-plugin and the memory that documented the bug, after
+building a product webhook payload under forced cron with the guard gone.
 
 ### Verifying a WooCommerce round
 
