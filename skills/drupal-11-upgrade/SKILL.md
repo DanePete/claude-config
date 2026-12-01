@@ -1,9 +1,9 @@
 ---
 name: drupal-11-upgrade
-description: Run a Drupal 10 → 11 upgrade on a Pantheon-hosted augustash site, from composer constraints through multidev verification. Covers the platform gates (MariaDB 10.6, symfony/runtime), the failure modes that report success (stale patches, drush bootstrapping over a WSOD), and the jQuery 4 / PHPUnit 11 fallout. Use when upgrading a site to D11, or when a D11 site behaves oddly after an upgrade. NOT for D9→D10, and not for routine minor-version bumps.
+description: Run a Drupal 10 → 11 upgrade on a Pantheon-hosted site, from composer constraints through multidev verification. Covers the platform gates (MariaDB 10.6, symfony/runtime), the failure modes that report success (stale patches, drush bootstrapping over a WSOD), and the jQuery 4 / PHPUnit 11 fallout. Use when upgrading a site to D11, or when a D11 site behaves oddly after an upgrade. NOT for D9→D10, and not for routine minor-version bumps.
 ---
 
-# Drupal 10 → 11 upgrade (Pantheon / augustash)
+# Drupal 10 → 11 upgrade (Pantheon)
 
 The upgrade itself is usually a one-day job. What costs days is a specific class
 of failure: **things that report success while being broken.** Drush bootstraps

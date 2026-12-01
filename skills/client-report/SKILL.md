@@ -598,8 +598,9 @@ session (Kaza, sisal 2026-11-03).
    tested and what already works, then shows the whole path to the client's requirement
    (accessibility-compliance §7); our pacing notes stay in the project's
    `.claude/memory/accessibility-plan.md`.
-   **Every AshenRayne client gets the passes too**, untiered and unnamed, in the *Health*
-   bar (§7, *AshenRayne records: the Health bar*) and never the word POM.
+   **A studio without plans gives every client the passes too**, untiered and unnamed, in the
+   *Health* bar (§7, *Records without plans: the Health bar*), and never names a plan. Which
+   studio sells plans: [studio-differences](../../memory/preferences/studio-differences.md).
 5. **Next**: where the action is (Kaza, cal 2026-10-19). Work from the ordinary POM
    round comes first, Urgent first and then by importance. Then come the POM+ headings
    that have work, mirrored from *POM+* in the same order, each holding its own items
@@ -619,8 +620,7 @@ session (Kaza, sisal 2026-11-03).
    "How we…" fragment, and not "We can…", which reads as us selling rather than
    working with them (Kaza, cal 2026-10-19). Keep it to one short line.
 6a. **Plan** — offer the next POM plan up, only when it is the right plan for
-   this site, and never one that isn't approved yet. Never on an AshenRayne site: they
-   have no plans. Which plan fits, and the rule
+   this site, and never one that isn't approved yet. Never for a studio without plans. Which plan fits, and the rule
    behind offering it, are in [memory/pom/levels.md](../../memory/pom/levels.md).
    Name what the plan would do for *this* site, from what the round found: a
    commerce site's bot traffic, a listing site's search. When it doesn't fit, cut
@@ -632,8 +632,7 @@ session (Kaza, sisal 2026-11-03).
    (*"Problems like this month's part-number search would turn up on their own"*). No
    price, no ask. Before drafting one, check the project's `.claude/memory/` for a hold
    on plan offers to that client.
-7. **The studio mark**, centred at the very bottom. For August Ash that means the A
-   shape alone, not the wordmark. See
+7. **The studio mark**, centred at the very bottom: the mark alone, not the wordmark. See
    [doc-studio-mark](../../memory/preferences/doc-studio-mark.md). Once a
    round's template is built, this is the step that gets dropped.
 
@@ -1158,12 +1157,12 @@ page and POM+ headings in *Next*:
   `dialog.rules`) and nothing else references it. A dev-review copy keeps it (metro 2026.10:
   the full file went to the reviewer, the stripped one to the client).
 
-**AshenRayne records: the Health bar** (Kaza, local49 2026-10-24). The same bar and the same
-passes, carried in AshenRayne's own way. The August Ash bar above doesn't change, and the two
+**Records without plans: the Health bar** (Kaza, local49 2026-10-24). The same bar and the same
+passes, for a studio that sells no plans. The POM+ bar above doesn't change, and the two
 don't share styling. [health-bar.html](../../templates/client-report/health-bar.html) carries it, extracted
 from local49's October 2026 record.
 - **The label** is the client code, a beating heart and an italic *Health*. The heart is
-  AshenRayne's sign that a site is being looked after (the deploy status line uses it too):
+  that studio's sign that a site is being looked after (the deploy status line uses it too):
   a double beat about every 1.2s, and still under reduced motion.
 - **The ground is the client's brand primary**, so the bar is noticed. White lettering and
   translucent white panels on it, with the brand's second colour as the accent (tags,
@@ -1227,9 +1226,9 @@ earns its place.
   Record the rate a round quoted at in the project's round record, since a later rate
   rise mustn't rewrite what a client was offered. The tag reads *Work*, not *Quote*
   (Kaza, cal 2026-10-19).
-  **AshenRayne clients get the price alone** (*$600*): Kaza doesn't bill them by the
-  hour, he states what he's billing (dmx 2026-10-19). No hours, no rate, no
-  *Approximately*. The same goes for billed work and anything else priced in the doc.
+  **A studio that doesn't bill by the hour states the price alone** (*$600*; dmx
+  2026-10-19, see [studio-differences](../../memory/preferences/studio-differences.md)). No
+  hours, no rate, no *Approximately*. The same goes for billed work and anything else priced in the doc.
 - **A Limit row names what holds the site back**, stated as the case: what it could
   be, and what stands in the way. Meridian's order-process panel ends on one: *"far
   more potential than it can reach today, and getting there takes a rebuild."* It's a
@@ -1239,7 +1238,7 @@ earns its place.
   reads as a win: a green tag on a green-tinted row (about 12%; lighter vanishes on a
   coloured panel), no border and no top rule. An outline was tried and cut (Kaza, su
   2026-10-19). Every amount in a doc takes this `x hrs @ $rate = $total` form,
-  except on AshenRayne docs, which state the price alone.
+  except where the studio states the price alone.
 
 **Approving work: the client picks what we do and sends the doc back** (Kaza, cal
 2026-10-19). The colours below are cal's; carry the concept, not the hexes. Approved
@@ -1322,17 +1321,9 @@ anything with neither (a task for the client's own team) is not.
   Gmail flags each attachment separately and its verdicts repeat. Test the save in
   firefox-solo by stubbing `window.showSaveFilePicker` and capturing what it writes, and by
   capturing the `Blob` from `URL.createObjectURL` for the fallback.
-- **For an Ashen Rayne client on Drupal, host the doc instead of attaching it.** The
-  [`ashenrayne/ar_docs`](https://github.com/ashenrayne/ar_docs) module serves the doc
-  unchanged at a private link per recipient. Save posts the answers to the site, so it works in
-  every browser and there's no file to send back. The tally on Save becomes **Finish** at 100%,
-  and that first complete save emails support@ashenrayne.com. Pipe the built file in with
-  `cat doc.html | drush ar-docs:add <slug> - --recipient=<name> --uri=<public address>`, and
-  read the answers with `ar-docs:answers` or `ar-docs:render`. It needs nothing from the doc:
-  answers are already in its markup, which is why that convention matters. Kaza, md
-  2026-11-22: after the Gmail refusal, *"what if we host the docs … and have them fill them out
-  there?"* First use: the DMX locations reviews, one doc per rep. A one-person doc says
-  "your", not their name.
+- **Where the studio hosts its docs, host instead of attaching.** Save posts the answers to
+  the client's site, so there's no file to send back. Whether it does, and how, is in
+  [studio-differences](../../memory/preferences/studio-differences.md).
 - State lives in the markup as `data-approved="true"`, and the saved file is a snapshot
   reset to how the page ships (sections open, script-added controls stripped), so the
   returned copy opens with their choices marked and still reads in full without script.

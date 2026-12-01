@@ -6,10 +6,10 @@ space above and below. It is a sign-off, not a masthead: small, alone, after the
 text.
 
 - **August Ash work** → the A mark:
-  [templates/brand/august-ash-mark.svg](../../templates/brand/august-ash-mark.svg)
+  [templates/brand/augustash/mark.svg](../../templates/brand/augustash/mark.svg)
   (two-tone blue, from the augustash.com `logo_mark` block). Inline the SVG as-is.
 - **Ashen Rayne work** → the shield:
-  [templates/brand/ashen-rayne-shield.svg](../../templates/brand/ashen-rayne-shield.svg),
+  [templates/brand/ashenrayne/shield.svg](../../templates/brand/ashenrayne/shield.svg),
   the shield alone from the new Ashen Rayne logo (Kaza, md 2026-11-21: "use just the shield").
   A vector, so it stays sharp at any size. Inline the SVG as-is; its IDs carry an `ar-`
   prefix so it can't collide with a page's own. The wordmark is left out on purpose: it is

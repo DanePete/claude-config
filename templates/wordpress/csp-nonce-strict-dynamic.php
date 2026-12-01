@@ -3,7 +3,6 @@
  * Plugin Name:  CSP (nonce + strict-dynamic)
  * Description:  Front-end Content-Security-Policy that passes Google CSP Evaluator's script-src check WITHOUT a host allowlist: a per-request nonce + 'strict-dynamic', nonced at BOTH WordPress's script-printing layer and via an output buffer that auto-nonces every in-page <script>. Reference implementation — copy into a site plugin and adjust the directive set. See memory/wordpress/csp-nonce-strict-dynamic.md.
  * Version:      2.0.0
- * Author:       August Ash
  * Requires PHP: 7.4
  *
  * SINGLE-OWNER RULE: this must be the ONLY emitter of Content-Security-Policy.

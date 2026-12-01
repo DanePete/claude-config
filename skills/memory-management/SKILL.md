@@ -167,6 +167,9 @@ the pre-check stays cheap.
   release — for each memory whose fix is a local patch, does the patch still apply against the
   installed version? If upstream landed it, delete the memory and drop the patch.
 - Have entries grown bloated — bodies *or* index lines (§5)? Can any be consolidated?
+- Does any skill or template name a studio? `generate-agents.py` prints these as warnings. Clear
+  them per [studio-agnostic-tooling](../../memory/preferences/studio-agnostic-tooling.md), or
+  raise them. Don't skip them as noise.
 - Does any conflict with [mission.md](../../memory/preferences/mission.md) or
   [follow-site-conventions](../../memory/preferences/follow-site-conventions.md) — i.e.
   diary-shaped rather than watch-and-suggest?

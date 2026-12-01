@@ -3,7 +3,6 @@
  * Plugin Name:  Tier 1 CSP
  * Description:  Right-sized Content-Security-Policy for a marketing/brochure WordPress site. Clears a scanner's default-src findings (no *, no 'unsafe-inline', no data: in default-src) WITHOUT a host allowlist to maintain — so it cannot silently blackhole a newly added GTM/marketing tag.
  * Version:      1.0.0
- * Author:       August Ash
  * Requires PHP: 7.4
  *
  * TEMPLATE — copy into wp-content/plugins/<site>-csp/ and rename. See the

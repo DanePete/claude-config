@@ -34,5 +34,7 @@ there's little to separate.
   (`example.com`, `your-site`), not studio names, domains or accounts.
 - Memories, and anything under a studio-named directory, may name the studio. That is where the
   separation lives.
-- `generate-agents.py` warns about every skill or template that names a studio. The existing
-  hits are a backlog to clear when each file is next edited, or in a dedicated sweep.
+- `generate-agents.py` warns about every skill or template that names a studio in prose. The
+  lowercase `augustash` identifier (GitHub org, vendor path, `com.augustash.*`) is the package's
+  own name, not branding, and doesn't count. The audit clears these warnings
+  (memory-management §7).

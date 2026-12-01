@@ -20,6 +20,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   topic/specific.md layout and organization rules
 - **Skills and tooling stay studio-agnostic** — `vendor/augustash/claude-config/memory/preferences/studio-agnostic-tooling.md`  
   before naming either studio in a skill or template, or writing a step that differs by studio
+- **What differs by studio** — `vendor/augustash/claude-config/memory/preferences/studio-differences.md`  
+  a step depends on which studio the project is: plans, pricing, record bar, trackers, doc hosting
 - **Reference scripts, don't embed** — `vendor/augustash/claude-config/memory/preferences/reference-scripts-not-embeds.md`  
   scripts live in templates/ and are linked by path, never pasted into a note
 - **DDEV workflow** — `vendor/augustash/claude-config/memory/preferences/ddev-workflow.md`  
@@ -328,6 +330,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
 
 - **AshenRayne sites** — `vendor/augustash/claude-config/memory/ashenrayne/sites.md`  
   at the start of a round on an AshenRayne site; which sites they are and the few things that differ from August Ash
+- **AshenRayne hosts its docs** — `vendor/augustash/claude-config/memory/ashenrayne/doc-hosting.md`  
+  sending a client doc on an AshenRayne Drupal site; the ar_docs commands
 
 ## Augustash internal modules
 

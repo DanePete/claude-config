@@ -42,6 +42,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Check what already exists before writing code we maintain](memory/preferences/prefer-existing-tooling.md) — before building a cron, queue, cleanup or expiry mechanism; and before reporting a setting as unconfigured
 - [Memory structure](memory/preferences/memory-structure.md) — topic/specific.md layout and organization rules
 - [Skills and tooling stay studio-agnostic](memory/preferences/studio-agnostic-tooling.md) — before naming either studio in a skill or template, or writing a step that differs by studio
+- [What differs by studio](memory/preferences/studio-differences.md) — a step depends on which studio the project is: plans, pricing, record bar, trackers, doc hosting
 - [Reference scripts, don't embed](memory/preferences/reference-scripts-not-embeds.md) — scripts live in templates/ and are linked by path, never pasted into a note
 - [DDEV workflow](memory/preferences/ddev-workflow.md) — always use ddev for CLI commands
 - [ddev Mutagen sync lag](memory/preferences/ddev-mutagen-sync-lag.md) — a file written inside the container reads stale on the host, so the command looks like it failed
@@ -202,6 +203,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 
 - [POM plans](memory/pom/levels.md) — at the start of every update round, and before offering a client a higher maintenance plan; who is on POM+
 - [AshenRayne sites](memory/ashenrayne/sites.md) — at the start of a round on an AshenRayne site; which sites they are and the few things that differ from August Ash
+- [AshenRayne hosts its docs](memory/ashenrayne/doc-hosting.md) — sending a client doc on an AshenRayne Drupal site; the ar_docs commands
 - [Augustash repositories](memory/augustash/repositories.md) — GitHub orgs to check before building from scratch; also who a handle is, before naming a module's maintainer
 - [Deploys run through launcher](memory/augustash/launcher-deploy.md) — before any Pantheon deploy, or reaching for raw `terminus env:deploy`; the tool, its invocation, and running live when asked
 - [Neo module skills sync](memory/augustash/neo-skills-sync.md) — after bumping a neo module, the project's `.claude/skills/` copies still hold the old text

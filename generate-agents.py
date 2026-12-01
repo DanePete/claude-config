@@ -180,15 +180,18 @@ def cross_reference_warnings():
     return warnings
 
 
-STUDIO_RE = re.compile(r"august[\s_-]?ash|ashen[\s_-]?rayne", re.I)
+# Prose names only. The lowercase org/package identifier `augustash` (the GitHub org, the
+# vendor path, com.augustash.*) is the package's own name, not branding, so it isn't matched.
+STUDIO_RE = re.compile(r"august[\s_-]ash|ashen[\s_-]?rayne|augustash\.com", re.I)
+STUDIO_DIR_RE = re.compile(r"august[\s_-]?ash|ashen[\s_-]?rayne", re.I)
 
 
 def studio_name_warnings():
     """Skills and templates that name a studio (see memory/preferences/studio-agnostic-tooling.md).
 
     A warning, not an error: the hits that predate the rule are a backlog cleared as
-    files are next edited. Matched on prose, so the package's own `augustash/` vendor
-    path and composer name are skipped.
+    files are next edited. Matched on prose names, so the package's own `augustash`
+    identifier (vendor path, GitHub org) is not a hit.
     """
     warnings = []
     files = sorted(SCRIPT_DIR.glob("skills/**/*")) + sorted(SCRIPT_DIR.glob("templates/**/*"))
@@ -196,13 +199,12 @@ def studio_name_warnings():
         if not path.is_file():
             continue
         # A file inside a studio's own directory serves only that studio and may name it.
-        if any(STUDIO_RE.fullmatch(part) for part in path.relative_to(SCRIPT_DIR).parts[:-1]):
+        if any(STUDIO_DIR_RE.fullmatch(part) for part in path.relative_to(SCRIPT_DIR).parts[:-1]):
             continue
         try:
             text = path.read_text()
         except (UnicodeDecodeError, OSError):
             continue
-        text = re.sub(r"augustash/", "", text, flags=re.I)
         hits = len(STUDIO_RE.findall(text))
         if hits:
             rel = path.relative_to(SCRIPT_DIR).as_posix()
