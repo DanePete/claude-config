@@ -1,6 +1,6 @@
 ---
 name: client-report
-description: Build an evidence-led client report or rebuild pitch — gather real data, frame it so it sells without overclaiming, and ship it as a self-contained branded HTML page. Use for rebuild bids, site audits, discovery findings, value summaries, the monthly maintenance record every site-update round ends with, response documents answering a written request (legal demand, client questionnaire, post-incident), or any document where we tell a client what we found and what we would do about it. Owns our doc design system and components for every client doc. Not for internal or technical write-ups, and not when the finding is one the client would rather be told than sent — confirm a document is actually wanted before building one.
+description: Build an evidence-led client report or rebuild pitch — gather real data, frame it so it sells without overclaiming, and ship it as a self-contained branded HTML page. Use for rebuild bids, site audits, discovery findings, value summaries, the monthly maintenance record every site-update round ends with, a completed-work list of the hours a plan block bought (from Harvest), response documents answering a written request (legal demand, client questionnaire, post-incident), or any document where we tell a client what we found and what we would do about it. Owns our doc design system and components for every client doc. Not for internal or technical write-ups, and not when the finding is one the client would rather be told than sent — confirm a document is actually wanted before building one.
 ---
 
 # Client report
@@ -821,6 +821,49 @@ vulnerable for longer, and the newer version is supported upstream again (Kaza, 
 2026-10-21).
 
 It also reframes the round's hold list: see site-update, *Reporting back*.
+
+### The completed-work list
+
+The other record of hours: what a block of plan hours bought, sent when a client tops up a
+block, renews, or asks where the time went. People call it a *laundry list*. It has one
+section: a table with **one row per ticket** (number, title, dates worked, hours), a total,
+and the **plan balance** under the table. There are no findings, ideas or decisions in it
+(sisal 2026-12-01, the first one built this way).
+
+[completed-work.py](../../templates/client-report/completed-work.py) builds it from Harvest,
+read-only, in two steps. `notes <project> <from>` prints each ticket's raw entries, which you
+write the descriptions from. Then `build <spec.json> <brand.html> <out.html>` renders the list.
+`brand.html` is the client's most recent doc, usually the maintenance record, and the logo,
+palette, heading bullet and studio mark come from it, so the list matches what the client
+already receives. The spec format is documented at the top of the script.
+
+- **The window starts where the hours were added.** A Harvest project's `notes` field records
+  top-ups, e.g. *"100 additional hours added to Development … on 9/15/26"*. The task-budget
+  `updated_at` dates the change too. Look there before asking the dev for the date.
+- **Write a description only when it adds something.** The title is the client's own ticket
+  subject, so keep it, apart from typos and a `Re: #7` prefix, which the script strips. Write
+  a gloss when the title is vague or the work went beyond it ("Also fixed…"). Take it from the
+  time-entry notes and that window's commits, in the client's words. Clear titles get no
+  gloss.
+- **Time with no ticket** gets its own rows. Project management and meetings form one row,
+  last in the list. Development logged without a ticket gets a row per entry, which you title.
+- **Ticket numbers are plain text, not links.** A help-desk permalink only opens for agents.
+- **The balance is the whole block: plan hours, used, balance.** It doesn't split by Harvest
+  task. Kaza: *"client doesn't need to know how we divide the time."* A Development task
+  37 hours over while PM and meeting time sits unused is our concern, not theirs.
+- **Hours a teammate is about to fix go in the spec's `hours`.** The dev may round off a
+  stray 0.06 by asking a teammate to correct their own entries. Build on the corrected
+  figures and say they're assumed. A manager token can read other people's time but gets
+  **403** on a PATCH unless an admin has let managers edit their reports' time. Don't treat
+  it as a fallback, and don't edit someone's time without them knowing anyway.
+- **Look, as Kaza steered it:** the balance borrows the header's label/value treatment,
+  centered under the table at about 30px, with no rule above it and 32px of space. The table
+  header is sticky. A sticky header needs the table's wrapper free of `overflow`, so it only
+  sidescrolls below 720px. Collapsed borders don't move with a stuck cell, so the header rule
+  is an inset shadow.
+
+It's a one-off sent to the client, so it goes to `~/Desktop/`, not the repo (see
+[deliverables-as-html-files](../../memory/preferences/deliverables-as-html-files.md)).
 
 ---
 
