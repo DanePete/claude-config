@@ -180,7 +180,7 @@ def cross_reference_warnings():
     return warnings
 
 
-STUDIO_RE = re.compile(r"august\s?ash|ashen\s?rayne", re.I)
+STUDIO_RE = re.compile(r"august[\s_-]?ash|ashen[\s_-]?rayne", re.I)
 
 
 def studio_name_warnings():
@@ -194,6 +194,9 @@ def studio_name_warnings():
     files = sorted(SCRIPT_DIR.glob("skills/**/*")) + sorted(SCRIPT_DIR.glob("templates/**/*"))
     for path in files:
         if not path.is_file():
+            continue
+        # A file inside a studio's own directory serves only that studio and may name it.
+        if any(STUDIO_RE.fullmatch(part) for part in path.relative_to(SCRIPT_DIR).parts[:-1]):
             continue
         try:
             text = path.read_text()

@@ -7,10 +7,14 @@ metadata:
 
 # Skills and tooling stay studio-agnostic
 
-Skills (`skills/`) and tooling (`templates/`) never name either studio. They say "the studio",
-"the studio's mark", "the studio's plans" and leave the specifics to memory. Memories keep the
-studios separated, one topic per studio, the way [ashenrayne/sites](../ashenrayne/sites.md) already does (Kaza,
-2026-12-01).
+Shared skills (`skills/`) and tooling (`templates/`) never name either studio. They say "the
+studio", "the studio's mark", "the studio's plans" and leave the specifics to memory. Memories keep
+the studios separated, one topic per studio, the way [ashenrayne/sites](../ashenrayne/sites.md)
+already does (Kaza, 2026-12-01).
+
+The test is who runs the file. A file inside a studio's own directory (`ashenrayne/`,
+`augustash/`) is only used for that studio, so it may name it. Shared tooling is used by
+whichever studio picks it up, so it names neither.
 
 **Why:** claude-config serves both studios. When a skill names one of them, it either reads as
 wrong on the other studio's sites or grows an exception clause. Keeping studio facts in memory
@@ -27,6 +31,7 @@ itself never has to change.
   template.
 - Script defaults, sample env files and code comments in `templates/` use neutral placeholders
   (`example.com`, `your-site`), not studio names, domains or accounts.
-- Memories may name a studio. That is where the separation lives.
+- Memories, and anything under a studio-named directory, may name the studio. That is where the
+  separation lives.
 - `generate-agents.py` warns about every skill or template that names a studio. The existing
   hits are a backlog to clear when each file is next edited, or in a dedicated sweep.
