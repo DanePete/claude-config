@@ -265,6 +265,13 @@ dependency suggests: on MAC the urgent side door had sat under the Cloudflare it
 up to, so it moved first and its cross-reference became *(below)*. The fixed order of the
 sections and the POM+ passes doesn't move.
 
+**Point to things by name, never by position** (Kaza, MAC 2026.12). *Above* and *below* are
+true in the markup and wrong on screen: POM+ shows one pass at a time, and a combined file shows
+one site, so "the Allegiant request above" pointed at a pass the reader couldn't see. Name the
+section or pass ("covered under Access log", "see Fixed"), or the neighbouring item when it sits
+in the same list ("the next item"). *Below* is fine only for what directly follows in the same
+view: a price row, the list a sentence introduces.
+
 **Order the list the way the client's own site is organised.** The main menu is
 usually the best available proxy, because it already encodes what they consider
 primary: products before support before a single tool. Following it also means the
