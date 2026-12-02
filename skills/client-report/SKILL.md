@@ -272,6 +272,12 @@ section or pass ("covered under Access log", "see Fixed"), or the neighbouring i
 in the same list ("the next item"). *Below* is fine only for what directly follows in the same
 view: a price row, the list a sentence introduces.
 
+**And link the reference** (Kaza, MAC 2026.12), so a reader who missed the item can go to it:
+`<a href="#pom-side-door">the side door</a>`. The POM+ bar opens the pass that holds the target
+and scrolls to it. A pointer to another site's record in a combined file is
+`<a href="#id" data-site="metro">`. `combine.py` switches sites and follows it there, and a
+standalone record shows it as plain text, so the copy has to read without the link.
+
 **Order the list the way the client's own site is organised.** The main menu is
 usually the best available proxy, because it already encodes what they consider
 primary: products before support before a single tool. Following it also means the

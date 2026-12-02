@@ -26,7 +26,15 @@ BRIDGE = r"""
 <script>
 /* combine.py bridge: lets this record save the whole combined file. */
 (function(){
-  var P=window.parent; if(!P||P===window) return;
+  var P=window.parent; if(!P||P===window||!P.__combined) return;
+  // Cross-site links (<a href="#id" data-site="metro">) work only here, so a standalone record
+  // shows them as plain text until this class turns them on.
+  document.documentElement.classList.add('in-combined');
+  window.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-site]');if(!a)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    P.__combined.go(a.getAttribute('data-site'),a.getAttribute('href').slice(1));
+  },true);
   document.addEventListener('record:snapshot',function(e){
     var site=P.__combined.siteOf(window);
     var root=e.detail.root, mine='<!DOCTYPE html>\n'+root.outerHTML;
@@ -110,6 +118,12 @@ WRAPPER_JS = """
     if(push&&history.replaceState)history.replaceState(null,'','#'+site);
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.site,true)})});
+  // A cross-site link: switch to the site, then follow an ordinary '#id' link inside its record,
+  // so the record's own handlers open the POM+ pass or section that holds the target.
+  C.go=function(site,id){
+    var f=C.frameOf(site);if(!f)return;show(site,true);
+    try{var d=f.contentDocument,a=d.createElement('a');a.href='#'+id;a.hidden=true;d.body.appendChild(a);a.click();a.remove();}catch(e){}
+  };
   var start=(location.hash||'').slice(1);
   show(C.frameOf(start)?start:frames[0].dataset.site,false);
 })();
@@ -134,6 +148,9 @@ def strip_pom(doc):
 
 
 BASE = '<base href="about:srcdoc">'
+# A record links to another site's item with <a href="#item-id" data-site="metro">. It only
+# resolves in the combined file; on its own the record shows the words as plain text.
+XSITE_CSS = '<style>html:not(.in-combined) a[data-site]{color:inherit;text-decoration:none;pointer-events:none}</style>'
 
 
 def prepare(doc):
@@ -141,6 +158,8 @@ def prepare(doc):
         doc = re.sub(pat, rep, doc)
     # A frame's '#section' links resolve against the combined file's address without this, so
     # a nav click loaded the whole combined file inside the frame (Kaza, MAC 2026.12).
+    if XSITE_CSS not in doc:
+        doc = doc.replace('</head>', XSITE_CSS + '</head>', 1)
     if BASE not in doc:
         doc = re.sub(r'(<head[^>]*>)', r'\1' + BASE, doc, count=1)
     i = doc.rfind('</body>')
@@ -181,6 +200,7 @@ def split(path, outdir):
         doc = html.unescape(m.group(3))
         # The bridge comes back with each saved record; the name patch stays (it falls back outside a frame).
         doc = re.sub(r'\s*<script>\s*/\* combine\.py bridge:.*?</script>', '', doc, flags=re.S)
+        doc = doc.replace(' class="in-combined"', '').replace(' in-combined', '')
         doc = doc.replace(BASE, '')  # standalone, '#section' links must resolve against the record
         d = os.path.join(outdir, m.group(1))  # per site: two records can share a file name
         os.makedirs(d, exist_ok=True)
