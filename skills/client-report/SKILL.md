@@ -258,6 +258,13 @@ data integrity that makes accurate faceted search possible is a huge win, becaus
 surface is the entire catalog. Rank by that product — never by how hard the work felt
 or how long it took, which is the ordering that comes naturally and is always wrong.
 
+**Urgent items go first, in every list** (Kaza, MAC 2026.12). Within any list of items (a
+*Next* group, a POM+ pass's items, held items), the Urgent ones sit at the top, and the list's
+normal order applies below them and among several Urgent ones. This beats the order a
+dependency suggests: on MAC the urgent side door had sat under the Cloudflare item it pointed
+up to, so it moved first and its cross-reference became *(below)*. The fixed order of the
+sections and the POM+ passes doesn't move.
+
 **Order the list the way the client's own site is organised.** The main menu is
 usually the best available proxy, because it already encodes what they consider
 primary: products before support before a single tool. Following it also means the
