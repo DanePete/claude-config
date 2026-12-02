@@ -63,7 +63,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Run cex before commit rounds](memory/preferences/cex-before-commit.md) — before drawing commit boundaries on a Drupal project; the first export after a gap carries other sessions' config
 - [Load the design skill when the work has to match something](memory/preferences/use-design-skill.md) — when design judgment is left; skip it for prescriptive handed-over values
 - [Deliverables are HTML files, not Claude artifacts](memory/preferences/deliverables-as-html-files.md) — before publishing a report, audit, findings page or mockup, deciding where a client doc is stored, or a docs connector says to start a doc
-- [Sign generated docs with the studio mark](memory/preferences/doc-studio-mark.md) — finishing any client or team doc; which mark (AAI A or Ashen Rayne shield) and where the files live
+- [Sign generated docs with the studio mark](memory/preferences/doc-studio-mark.md) — finishing any client or team doc; which mark (AAI A or the Ashen Rayne imagined credit) and where the files live
 - [Scratch context](memory/preferences/scratch-context.md) — ~/.claude/scratch/ for temporary cross-project context
 - [Reset context before new functionality](memory/preferences/reset-context-before-new-work.md) — at the boundary between features on a long session; Kaza's ~70% rule
 - [git reflog expire --all destroys every stash](memory/preferences/reflog-expire-eats-stashes.md) — before any reflog expire, gc --prune, or "remove an unreachable commit" recipe on a working clone
@@ -360,7 +360,7 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [ai-visibility](skills/ai-visibility/SKILL.md) — tracking whether a brand shows up in ChatGPT, Gemini, Copilot or Perplexity answers, running a weekly round, or deciding what to change to appear; also counting the visitors those answers send
 - [brand-lab](skills/brand-lab/SKILL.md) — designing a logo, mark, crest, monogram or wordmark, or choosing a brand typeface, as a live vector lab the owner steers by eye
 - [client-proposal-review](skills/client-proposal-review/SKILL.md) — a client hands over a set of decisions (a menu, a design round, a feature list) and some of it would make the site worse
-- [client-report](skills/client-report/SKILL.md) — writing any client doc: a pitch, an audit, a request response or the monthly maintenance record; owns the doc design system
+- [client-report](skills/client-report/SKILL.md) — writing any client doc: a pitch, an audit, a request response, the monthly maintenance record or a completed-work list of a block's hours; owns the doc design system
 - [content-audit](skills/content-audit/SKILL.md) — reducing a legacy CMS's content before migrating it, plus the overlap sweeps for both sides of the migration
 - [content-migration-to-components](skills/content-migration-to-components/SKILL.md) — building a page out of migrated content: what shape it is, reuse/extend/build-new, and verifying the result
 - [content-seo-review](skills/content-seo-review/SKILL.md) — a page's copy has to be found: headings that match their sections, sections that quote alone, the searcher's words; judged by ai-visibility's per-page citations
