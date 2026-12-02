@@ -4,7 +4,7 @@ description: Files written INSIDE the ddev container (drush cex, composer, gener
 type: reference
 ---
 
-On macOS, ddev runs with **Mutagen** (`ddev describe` → `Perf mode: mutagen`). It syncs host ↔ container two ways, but not instantly. Anything a command writes **inside** the container lands on the host filesystem a few seconds later.
+On macOS, ddev runs with **Mutagen** (`ddev describe` → `Perf mode: mutagen`). On OrbStack it usually shouldn't be: see [ddev-mutagen-off](ddev-mutagen-off.md). It syncs host ↔ container two ways, but not instantly. Anything a command writes **inside** the container lands on the host filesystem a few seconds later.
 
 ## The failure mode
 
