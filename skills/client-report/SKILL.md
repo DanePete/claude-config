@@ -988,6 +988,14 @@ Fold what it teaches back into this section.
   pointing at nothing ("That is…", "described above"), fix the pointer in the
   same pass. He accepted those repairs without comment, which is the right
   outcome.
+- *Nothing the reader would assume.* "Nothing else in your account changes"
+  under a request for access, "You can remove the access when we're done", "Let
+  us know once it's added" (the service notifies us anyway), and a line saying
+  who on their team should do a setup were all cut from one doc (Kaza, local49
+  2026-12-01: *"I don't like stating things that should be assumed."*). Each
+  reads as careful while drafting. To the reader it's either obvious or
+  reassurance nobody asked for. Keep a warning only when missing it breaks
+  something (a parameter name that can't be changed once saved).
 - *No ceremony.* No closing stamp, no sign-off paragraph, no "questions are
   welcome". The document ends when its content does, and the studio mark signs
   it.
@@ -1134,6 +1142,10 @@ whatever the length.
   a chevron after the subheading, one group open at a time, the first one open when the
   parent opens. Returning from a detail opened out of a group (a contact card) keeps that
   group open rather than resetting to the first.
+  **Groups that are alternatives start closed, all of them** (Kaza, local49 2026-12-01). Two
+  ways to do one thing (*We set it up* / *You set it up*) are a choice, and opening the first
+  picks it for the reader. Put a full-width **or** rule between them, outside both groups, so it
+  shows while they're closed.
 - **One section open at a time, the first one on load** (Kaza, cal 2026-10-19).
   Opening a section, by its heading or the nav, closes whichever was open, and clicking
   an open heading closes it. A `#hash` on load opens that section instead of the first.
