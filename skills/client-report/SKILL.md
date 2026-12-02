@@ -1201,8 +1201,9 @@ page and POM+ headings in *Next*:
   screen), covering the report: the pass reads on the bar's own ground, in a dark scheme
   (translucent panels, light text, the brand's bright blue for tags, light red for Urgent,
   light green for approved). Close or Escape slides it down; focus returns to the tab.
-- **POM+ is a state, not a place.** In a combined file, switching sites while POM+ is open
-  lands on the new site's POM+, on the same pass when it has one, without the slide.
+- **Each site starts normal.** In a combined file, switching sites closes POM+ and opens the
+  new site at the top of its record. Carrying the open pass across sites (an earlier rule) read
+  as the doc remembering a state the reader didn't ask for (Kaza, MAC 2026.12).
 - **Each pass holds its own items.** Findings and the Work items that act on them sit together
   under the pass, each Work row carrying a *POM+* chip so it reads as POM+ spend. The client's
   own tasks sit at the end of a pass as a done-toggle list headed *For your team*, introduced
@@ -1247,8 +1248,7 @@ from local49's October 2026 record.
 **Several sites, one file.** A client with several sites gets one combined record built by
 [templates/client-report/combine.py](../../templates/client-report/combine.py): a site bar of client
 codes across the top (not domains; a row of *.com*s is noise), and each site's own record embedded
-whole in its own frame, so its styles, script and POM+ bar work untouched. An open POM+ pass
-follows the site bar. Saving from any site writes the whole combined file (a bridge hooks the
+whole in its own frame, so its styles, script and POM+ bar work untouched. Saving from any site writes the whole combined file (a bridge hooks the
 record's `record:snapshot`), so a record must fire that event: the current template does, and an
 older record needs it added. `combine.py split` returns each record, choices intact, to
 `<dir>/<code>/`. `--strip-pom` builds the client copy. The bar opens on the parent's name, set

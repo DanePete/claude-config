@@ -6,8 +6,8 @@
 
 One file, a site bar of client codes across the top (client-report §7, "Several sites, one
 file"), and each record embedded whole in its own srcdoc frame, so every record keeps its own
-CSS, script and POM+ bar untouched. Picking a site swaps the frame. An open POM+ pass follows
-the site bar ("POM+ is a state, not a place").
+CSS, script and POM+ bar untouched. Picking a site swaps the frame, and each site starts normal:
+POM+ closed, the record at the top.
 
 Save works from any site: a bridge script added to each embedded record hooks the template's
 `record:snapshot` event and replaces the record's saved copy with the whole combined file,
@@ -91,22 +91,20 @@ window.__combined={
 WRAPPER_JS = """
 (function(){
   var C=window.__combined, frames=C.frames(), tabs=[].slice.call(document.querySelectorAll('.site-bar button'));
-  var openPass=null, active=null;
-  function openIn(site){
-    try{var t=C.frameOf(site).contentDocument.querySelector('.pom-tab[aria-expanded="true"]');return t?t.getAttribute('aria-controls'):null;}catch(e){return null;}
+  var active=null;
+  function closePom(site){
+    try{var d=C.frameOf(site).contentDocument,cur=d.querySelector('.pom-tab[aria-expanded="true"]');
+      if(cur){var c=d.querySelector('#'+cur.getAttribute('aria-controls')+' .pom-close');if(c)c.click();}}catch(e){}
   }
   function show(site,push){
     var f=C.frameOf(site); if(!f||site===active) return;
-    if(active)openPass=openIn(active); // read the pass from the site being left
+    // Every site starts normal: POM+ closed, the record at the top (Kaza, MAC 2026.12).
+    if(active)closePom(active);
     active=site;
     frames.forEach(function(x){x.classList.toggle('is-active',x===f)});
     tabs.forEach(function(t){if(t.dataset.site===site)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
-    // POM+ is a state: the new site opens on the same pass.
-    try{
-      var d=f.contentDocument, cur=d.querySelector('.pom-tab[aria-expanded="true"]');
-      if(openPass){var t=d.querySelector('.pom-tab[aria-controls="'+openPass+'"]')||d.querySelector('.pom-tab');if(t&&t!==cur)t.click();}
-      else if(cur){var c=d.querySelector('#'+cur.getAttribute('aria-controls')+' .pom-close');if(c)c.click();}
-    }catch(e){}
+    closePom(site);
+    try{f.contentWindow.scrollTo(0,0);}catch(e){}
     // The POM+ first look plays once, on the site shown first (the record's bar decides when).
     if(!push){try{var w=f.contentWindow;if(w&&w.__pomIntro)w.__pomIntro();}catch(e){}}
     if(push&&history.replaceState)history.replaceState(null,'','#'+site);
