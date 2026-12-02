@@ -388,7 +388,7 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Pantheon Secrets** — `vendor/augustash/claude-config/memory/augustash/pantheon-secrets.md`  
   terminus secrets vs the legacy secrets.json; also when a per-env set errors that the secret does not exist, or a PEM value refuses to set
 - **ddev-drupal Pantheon site var** — `vendor/augustash/claude-config/memory/augustash/ddev-drupal-pantheon-site-var.md`  
-  three generations of site/env var names in `.ddev/config.yaml`; grep all forms
+  three generations of site/env var names in `.ddev/config.yaml`; also a dev who keeps restoring the old names for `ddev pull pantheon`
 - **ddev exec expands your variables before bash sees them** — `vendor/augustash/claude-config/memory/augustash/ddev-exec-var-expansion.md`  
   a `bash -c` dies on "X: unbound variable" one line after you set X, or a script you just wrote 127s as not found
 - **ddev gulp's ddev/ddevWatch tasks die on an opaque JSON error** — `vendor/augustash/claude-config/memory/augustash/ddev-gulp-in-container.md`  
