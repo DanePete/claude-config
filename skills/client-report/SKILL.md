@@ -1145,8 +1145,9 @@ whatever the length.
   **Groups that are alternatives start closed, all of them** (Kaza, local49 2026-12-01). Two
   ways to do one thing (*We set it up* / *You set it up*) are a choice, and opening the first
   picks it for the reader. Put an **or** between them, outside both groups so it shows while
-  they're closed: the word on the left, indented to line up with the panels' text, and a rule
-  running from it to the right edge.
+  they're closed: the word on the left, indented to line up with the panels' text, and a dashed
+  rule running from it to the right edge. Dashes carry about half a solid line's ink, so take
+  the rule a step darker than the doc's hairline (local49: muted at 55%) or it fades out.
 - **One section open at a time, the first one on load** (Kaza, cal 2026-10-19).
   Opening a section, by its heading or the nav, closes whichever was open, and clicking
   an open heading closes it. A `#hash` on load opens that section instead of the first.
