@@ -291,6 +291,22 @@ current version also stopped clobbering the field's `#description`. Following
 core fixed the fatal *and* restored the field's real help text, which the fork
 had been overwriting with a format hint for years.
 
+**A theme template that prints an array now 500s the page.** `Element::children()`
+used to raise `"X" is an invalid render array key` as an `E_USER_ERROR`, which
+Drupal logged and rendered past. D11 throws `InvalidArgumentException` instead,
+so a years-old template bug becomes a fatal. On wac (2026-12-02) the theme's
+`address-plain.html.twig` override printed `{{ locality }}`, which the formatter
+passes as `{code, name}`. Every school page 500'd. Its preprocess had the
+same bug, putting "Array" into the directions URL. The October live-clone rehearsal missed it
+because no node with an address was crawled; the go-live crawl of every node in
+the small bundles caught it. Diff each theme override of a module template
+against the module's current copy, and look for subfields printed bare:
+
+```bash
+for f in $(find web/themes/custom web/themes/*/templates -name '*.html.twig' 2>/dev/null); do
+  m=$(find web/modules/contrib -name "$(basename $f)" | head -1); [ -n "$m" ] && echo "$f <> $m"; done
+```
+
 **Grep for the removed APIs directly** — it costs seconds and finds the same
 class of bug in contrib you'd otherwise hit one form at a time:
 
