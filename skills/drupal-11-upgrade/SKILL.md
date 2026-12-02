@@ -672,6 +672,16 @@ code, printed *No pending updates / no changes to import*, and exited 0.
   fatal. Nothing was applied and a rerun was clean once every workflow had
   finished. The launcher now scans the whole list for anything in flight.
 
+**Ship the `php_version` bump ahead of the D11 code, or live 500s while PHP
+converges.** D11's `vendor/composer/platform_check.php` refuses to boot on the old
+PHP, and the code swap lands before the PHP change does. On wac (2026-12-02) live
+was still on PHP 8.2 when the 8.4-only code arrived. Every uncached request
+fataled with `Composer detected issues in your platform … You are running 8.2.36`
+for three minutes (21:46:29–21:49:37 UTC, ~1,360 500s), until the converge
+finished. Edge-cached pages kept serving, so a homepage check saw nothing. D10.3+
+runs on PHP 8.3/8.4, so put the `pantheon.yml` PHP (and database) bump in a
+release of its own a few days earlier. That release has no D11 code to break.
+
 **Expect a burst of PHP errors during the swap, then silence.** Serialized
 Layout Builder objects, a missing `resolvable_uri` typed-data plugin and a
 `PageCache` constructor TypeError, a missing
