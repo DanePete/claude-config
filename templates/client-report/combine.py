@@ -35,6 +35,11 @@ BRIDGE = r"""
     [].slice.call(doc.documentElement.attributes).forEach(function(a){root.setAttribute(a.name,a.value)});
     root.innerHTML=doc.documentElement.innerHTML;
   });
+  // Links out of the record open in a new tab, not inside its frame.
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');
+    if(a&&/^https?:/i.test(a.getAttribute('href'))&&!a.target){a.target='_blank';a.rel='noopener';}
+  },true);
 })();
 </script>
 """
@@ -128,9 +133,16 @@ def strip_pom(doc):
     return doc
 
 
+BASE = '<base href="about:srcdoc">'
+
+
 def prepare(doc):
     for pat, rep in NAME_PATTERNS:
         doc = re.sub(pat, rep, doc)
+    # A frame's '#section' links resolve against the combined file's address without this, so
+    # a nav click loaded the whole combined file inside the frame (Kaza, MAC 2026.12).
+    if BASE not in doc:
+        doc = re.sub(r'(<head[^>]*>)', r'\1' + BASE, doc, count=1)
     i = doc.rfind('</body>')
     if i < 0:
         sys.exit('record has no </body>')
@@ -169,6 +181,7 @@ def split(path, outdir):
         doc = html.unescape(m.group(3))
         # The bridge comes back with each saved record; the name patch stays (it falls back outside a frame).
         doc = re.sub(r'\s*<script>\s*/\* combine\.py bridge:.*?</script>', '', doc, flags=re.S)
+        doc = doc.replace(BASE, '')  # standalone, '#section' links must resolve against the record
         d = os.path.join(outdir, m.group(1))  # per site: two records can share a file name
         os.makedirs(d, exist_ok=True)
         f = os.path.join(d, html.unescape(m.group(2)))
