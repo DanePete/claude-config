@@ -107,6 +107,8 @@ WRAPPER_JS = """
       if(openPass){var t=d.querySelector('.pom-tab[aria-controls="'+openPass+'"]')||d.querySelector('.pom-tab');if(t&&t!==cur)t.click();}
       else if(cur){var c=d.querySelector('#'+cur.getAttribute('aria-controls')+' .pom-close');if(c)c.click();}
     }catch(e){}
+    // The POM+ first look plays once, on the site shown first (the record's bar decides when).
+    if(!push){try{var w=f.contentWindow;if(w&&w.__pomIntro)w.__pomIntro();}catch(e){}}
     if(push&&history.replaceState)history.replaceState(null,'','#'+site);
   }
   tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.site,true)})});

@@ -1210,6 +1210,10 @@ page and POM+ headings in *Next*:
 - **Save shows a summary first**: what's selected, grouped (per site in a combined file, then
   POM+ / Work), with the total, ending "Send us the saved document and we'll get it done."
   Then the file saves.
+- **It opens with a first look** so nobody misses it: the bar loads open with no pass showing,
+  its label pulses once after the page loads, then it slides down to its strip. Once per page
+  load; in a combined file only the site shown first plays it; reduced motion skips it (Kaza, MAC
+  2026.12).
 - **The client copy can drop POM+ wholesale**: remove the `<aside class="pom">` (and any
   `dialog.rules`) and nothing else references it. A dev-review copy keeps it (metro 2026.10:
   the full file went to the reviewer, the stripped one to the client).
