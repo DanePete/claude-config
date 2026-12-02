@@ -303,6 +303,7 @@ dialog.summary h3{margin:0 0 14px;color:var(--deep);font-size:20px}
   // loaded, then slides down to its strip, so nobody misses that POM+ is there (Kaza, MAC
   // 2026.12). Once per page load. In a combined file only the site shown first plays it.
   (function(){
+    var bar=document.querySelector('aside.pom'); if(!bar)return; // older bars name it differently
     var done=false, C=window.parent!==window&&window.parent.__combined;
     function intro(){
       if(done)return;done=true;
