@@ -46,6 +46,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Reference scripts, don't embed](memory/preferences/reference-scripts-not-embeds.md) — scripts live in templates/ and are linked by path, never pasted into a note
 - [DDEV workflow](memory/preferences/ddev-workflow.md) — always use ddev for CLI commands
 - [ddev Mutagen sync lag](memory/preferences/ddev-mutagen-sync-lag.md) — a file written inside the container reads stale on the host, so the command looks like it failed
+- [Turn Mutagen off when you start on a site](memory/preferences/ddev-mutagen-off.md) — starting work on any ddev site; also a container pegged by a sync agent, or Mutagen on despite the global setting
 - [Memory audit process](memory/preferences/memory-audit.md) — audit triggers and the `last_audit` daily floor
 - [Leave stopwords out of method names](memory/preferences/method-naming.md) — no `a`/`an`/`the`/`to`; also trips Drupal's ValidFunctionName sniff
 - [Style rules cover as much ground as possible](memory/preferences/style-rules-cover-ground.md) — before scoping a style fix to one page or instance; Kaza's rule on uniformity

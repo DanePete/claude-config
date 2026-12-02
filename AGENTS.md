@@ -28,6 +28,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   always use ddev for CLI commands
 - **ddev Mutagen sync lag** — `vendor/augustash/claude-config/memory/preferences/ddev-mutagen-sync-lag.md`  
   a file written inside the container reads stale on the host, so the command looks like it failed
+- **Turn Mutagen off when you start on a site** — `vendor/augustash/claude-config/memory/preferences/ddev-mutagen-off.md`  
+  starting work on any ddev site; also a container pegged by a sync agent, or Mutagen on despite the global setting
 - **Memory audit process** — `vendor/augustash/claude-config/memory/preferences/memory-audit.md`  
   audit triggers and the `last_audit` daily floor
 - **Leave stopwords out of method names** — `vendor/augustash/claude-config/memory/preferences/method-naming.md`  
