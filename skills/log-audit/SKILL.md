@@ -272,6 +272,17 @@ Challenge makes a low threshold cheap: a real browser mostly passes it silently,
 per session. Count depth with an exact `f[N]` match on the Nth key — in a Free-plan
 expression, `lower(http.request.uri.query) contains "f%5b3%5d" or … contains "f[3]"`.
 
+**The template's cohort collapses against a crawler spread over millions of IPs.**
+It can't pace-test a client with one request, so it counts it human. On wac
+(2026-12-02) the facet crawler used 3M IPs at a few requests each, all with
+genuine on-site referers. Nearly the whole crawl passed every gate, and the run
+also stalled for over 20 minutes in macOS awk, storing a timestamp per request.
+Check first with a cheap pass: how many IPs survive the referer, probe and >30
+gates? Millions means the cohort is meaningless. In that case seed the cohort
+from a browser-only side fetch instead (IPs that requested the site's
+`manifest.json`; 1,074 of them on wac). Then read every 5+ deep client by hand:
+Baiduspider and 20-requests-in-a-second clients were in it there too.
+
 **Parsing slip worth not repeating:** stripping non-digits from an encoded key leaves the
 5s of `%5B`/`%5D` (`f%5B0%5D` → `505`), so every request reads as out of order. Strip the
 bracket encoding first, then read the index.
