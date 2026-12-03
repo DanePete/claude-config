@@ -788,7 +788,8 @@ ddev wp theme update --all
 Same take/hold rules as Phase 3, same reason to split the batch: a plugin that
 owns data or checkout gets its own run so its file diff is isolatable later.
 Premium plugins update through their own licence servers, so a round can come
-back partly blocked — that's *When you can't take it* above.
+back partly blocked. If the licence is live and only ddev is refused, see *A licensed update
+that fails from ddev* below; a lapsed licence is *When you can't take it* above.
 
 For WooCommerce marketplace extensions the subscription list is readable, and it
 is the fastest answer to both "why did that fail" and "what lapses next":
@@ -803,6 +804,32 @@ An extension that failed to update simply won't appear in it. ⚠ Read it that
 way rather than through `wp option get woocommerce_helper_data` — that option
 holds the account's OAuth access token and secret, and it must not land in a
 report, a commit or a paste.
+
+### A licensed update that fails from ddev
+
+**A licence active on live is not a wall.** Premium themes and plugins tie downloads to the
+domain the licence is registered to, so `wp theme update` from `*.ddev.site` fails even though
+the licence is fine. Don't activate the licence on ddev: most vendors treat `.ddev.site` as
+production, and on a one-site licence that spends the slot live is using. Instead ask the
+vendor's package API for the files yourself, with the site's own key and **live's registered
+domain**. Read how the product's updater does it (its licence manager names the endpoints).
+Re-activating a domain that's already registered is normally a no-op, and it's what unlocks
+the package request. Kaza wants this kept as how we update (sal 2026-12-03).
+
+- **Total (WPExplorer):**
+  [templates/wordpress/total-theme-packages.php](../../templates/wordpress/total-theme-packages.php).
+  The purchase code is already in the pulled DB (`totaltheme_license`). Fetch `total` first,
+  read the bundled plugin versions from the new `inc/plugins/registry.php` (`VERSION_*`), fetch
+  those too, and install all of them together with `wp theme|plugin install <zip> --force`. The
+  domain argument must be live's exact `site_url()`: a different one (www, http) registers a
+  new domain. On sal the activate call answered `activated=1` with no token, and the package
+  request then answered with no token either.
+- **A key kept out of the DB** (LearnDash on sal sits in a Pantheon secret, readable only by
+  live's PHP) means the API route starts with reading it on live, which is a `.live` terminus
+  call and needs the dev's OK. Otherwise it's the dev downloading the zip from the vendor portal.
+
+Then treat it like any risky bump: a theme with a page builder gets checked by eye against live
+(computed styles of the buttons and headings it restyled last time), not only by status code.
 
 ### A plugin handed over as a zip
 
