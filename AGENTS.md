@@ -100,6 +100,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   offer to fix warnings and dead code near the work, in its own commit
 - **A legacy URL's pageviews say nothing about the words in it** — `vendor/augustash/claude-config/memory/preferences/traffic-count-is-not-a-search-signal.md`  
   before citing an old URL's traffic as evidence for a word, a label, a slug or a heading
+- **Meter requests to outside services** — `vendor/augustash/claude-config/memory/preferences/meter-outside-requests.md`  
+  before scripting more than a few calls to a service we don't run, or on a 429
 - **Prove code is dead against its consumers** — `vendor/augustash/claude-config/memory/preferences/prove-code-is-dead.md`  
   before deleting code that looks dead, or concluding a change is a no-op because saved state is unchanged
 
