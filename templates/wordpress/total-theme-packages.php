@@ -10,7 +10,9 @@
  *
  * The first argument is the live site_url(): the domain the licence is registered to. It must
  * match exactly (scheme, www or not), or activating it registers a NEW domain against a
- * one-site licence. Each further argument is slug=version; the theme is `total`, the bundled
+ * one-site licence. Read it from live, never from the address bar:
+ * `terminus wp <site>.live -- option get siteurl`. sal's live answers http:// behind an
+ * https site, and a guessed https:// activated a second domain (2026-12-03). Each further argument is slug=version; the theme is `total`, the bundled
  * plugins are `total-theme-core`, `js_composer`, `templatera`, `revslider`. Versions come from
  * the new theme's inc/plugins/registry.php (VERSION_* constants), so fetch `total` first.
  *

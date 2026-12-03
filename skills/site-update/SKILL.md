@@ -821,8 +821,10 @@ the package request. Kaza wants this kept as how we update (sal 2026-12-03).
   The purchase code is already in the pulled DB (`totaltheme_license`). Fetch `total` first,
   read the bundled plugin versions from the new `inc/plugins/registry.php` (`VERSION_*`), fetch
   those too, and install all of them together with `wp theme|plugin install <zip> --force`. The
-  domain argument must be live's exact `site_url()`: a different one (www, http) registers a
-  new domain. On sal the activate call answered `activated=1` with no token, and the package
+  domain argument must be live's exact `site_url()`, read with `terminus wp <site>.live --
+  option get siteurl`: a different one (www, http) registers a new domain. Don't take it from
+  the address bar. sal serves https but its `siteurl` is `http://eqlearn.com`; the guessed
+  https form was activated as a second domain (2026-12-03). On sal the activate call answered `activated=1` with no token, and the package
   request then answered with no token either.
 - **A key kept out of the DB** (LearnDash on sal sits in a Pantheon secret, readable only by
   live's PHP) means the API route starts with reading it on live, which is a `.live` terminus
