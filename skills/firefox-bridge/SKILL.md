@@ -6,7 +6,7 @@ description: Work in the dev's own Firefox Developer Edition through the firefox
 # Firefox bridge
 
 The dev's real browser, logged in, with their tabs and their work. Source and install
-steps live in the `firefox-bridge` repo (`~/Projects/firefox-bridge`): an unsigned
+steps live in [kazajhodo/firefox-bridge](https://github.com/kazajhodo/firefox-bridge) (clone it to `~/Projects/firefox-bridge`): an unsigned
 extension bridged to a local MCP server over `ws://127.0.0.1:47615`.
 
 **Why it exists.** Marionette makes Firefox report `navigator.webdriver`, and the live
