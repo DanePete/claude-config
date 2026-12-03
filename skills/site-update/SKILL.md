@@ -34,9 +34,9 @@ Before anything else, look the client up in
 [memory/pom/levels.md](../../memory/pom/levels.md). On **POM** this skill is the whole
 round. On **POM+**, load [pom-plus](../pom-plus/SKILL.md) after Phase 5: it adds a log,
 performance, bot and search pass every round, and an accessibility scan every quarter.
-**AshenRayne sites have no plans**: run the pom-plus passes every round, and keep plan names
-out of the record. Which sites they are, and what else differs, is in
-[memory/ashenrayne/sites.md](../../memory/ashenrayne/sites.md).
+**A studio without plans** runs the pom-plus passes every round and keeps plan names out of
+the record. Which studio this project is, and what else differs, is in
+[studio-differences](../../memory/preferences/studio-differences.md).
 
 ---
 
@@ -90,6 +90,15 @@ carries prod's *installed module list*, so the dev split's modules are gone;
 skip the import and a later `cex` silently blanks the whole `config-dev/` folder.
 See
 [config-split-export-wipes-folder](../../memory/drupal/config-split-export-wipes-folder.md).
+
+**Pull the fresh DB here, before the update, never after it.** `ddev db -f` finishes with
+`drush deploy`, which runs `updb` and then `cim`. Pulled on top of already-updated code, the
+update hooks write their config and the import immediately puts the committed copy back.
+`config:status` then reports no differences, the hooks are marked done, and the change is
+simply gone. On metro (2026-12-01) that erased metatag's 403/404 defaults and
+search_api_attachments' debug-key rename. If it has happened, re-run the hook functions
+named in the pull's log (`require_once` the `.install` or `.post_update.php` file and call
+them) and `cex`.
 
 **If `cim` itself dies, read the error text before assuming which one it is** —
 three distinct failures look alike, all leave config half-applied, and two of
@@ -673,9 +682,9 @@ curl -sk -c "$J" -b "$J" -o /tmp/o.html -w '%{http_code}\n' "https://<site>.ddev
 grep -oiE "the website encountered|TypeError|ArgumentCountError" /tmp/o.html
 ```
 
-### Apply the August Ash standards
+### Apply the standards
 
-Every round, on every plan, walk the *August Ash standards* in the index
+Every round, on every plan, walk the *Standards* in the index
 ([how standards work](../../memory/standards/how-they-work.md)). Apply any standard
 the site is missing, each in its own commit, unless the project's
 `.claude/memory/standards-overrides.md` declines it. Some standards are a fix to the
@@ -701,7 +710,7 @@ The general shape is a parent class gaining a constructor arg or a property type
 which is invisible to static analysis and fatal at render. **11.4** did exactly
 this to `ImageFormatter` (an 11th constructor arg); exo's image formatters
 WSODed on it until exo 2.0.29, so on an older exo the fix is to bump it. Grep our custom and
-augustash modules for `__construct` overrides that call `parent::__construct()`
+in-house contrib modules for `__construct` overrides that call `parent::__construct()`
 with a positional list whenever core's minor moves.
 
 ### Don't inherit someone else's warning
@@ -830,10 +839,11 @@ An mu-plugin written to work around a contrib bug is exactly the carried fix
 Phase 2 talks about, and a version bump is when to re-check it. Read the new
 release's code, not its changelog:
 [carried-fix-obsolete-check](../../memory/augustash/carried-fix-obsolete-check.md).
-On the 2026-08-26 round AIOSEO Pro went 5.0.0.1 → 5.0.1 with
-[the REST-head null](../../memory/wordpress/aioseo-rest-head-null-ajax-cron.md)
-still unfixed at both ends, so the guard stayed and its "verified against"
-note moved forward — cheap, and it stops the next round re-deriving it.
+On atr the AIOSEO REST-head guard was re-checked this way for three rounds
+and kept, its "verified against" note moving forward each time. Then 5.0.6
+null-checked `aioseo()->head` in the REST controller itself, so the 2026-12-01
+round deleted the mu-plugin and the memory that documented the bug, after
+building a product webhook payload under forced cron with the guard gone.
 
 ### Verifying a WooCommerce round
 

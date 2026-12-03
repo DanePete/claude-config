@@ -7,8 +7,8 @@ description: Build a logo or brand identity as a live, all-vector lab page the o
 
 A logo is designed by **steering**, not by specification. The owner reacts to what they
 see; your job is to put the right thing in front of them fast, at real size, and to make
-every change they ask for land everywhere at once. Refined on the Ashen Rayne shield
-(eagle, fleur-de-lis crown, Michroma wordmark), November 2026.
+every change they ask for land everywhere at once. Refined on a studio's brand mark and
+wordmark, November 2026.
 
 ---
 

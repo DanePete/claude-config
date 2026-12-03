@@ -1,7 +1,7 @@
 ---
 name: memory-management
 description: >-
-  Writing, curating, or auditing an augustash shared or per-project memory —
+  Writing, curating, or auditing a shared or per-project memory —
   deciding whether something qualifies, which tier it belongs in, whether it's
   really a skill, how to word the index entry, and the commit/push steps that
   finish the write. Load it BEFORE saving a memory ("remember this", "save that
@@ -17,7 +17,7 @@ description: >-
 Two shared tiers, both committed to git so the whole team benefits:
 
 - **Global** — `vendor/augustash/claude-config/memory/{topic}/{specific}.md`. Knowledge that
-  transcends any single project: augustash internal modules, cross-project debugging
+  transcends any single project: our internal modules, cross-project debugging
   approaches, team tooling conventions. Ships into every project requiring the package.
 - **Per-project** — `.claude/memory/` in the project repo. Knowledge specific to one codebase:
   integration details, architectural decisions, non-obvious configuration.
@@ -45,7 +45,7 @@ command — even if this session took a long time to get there.
 
 ## 2. Which tier?
 
-If the knowledge would help on a different augustash project, it's global. If it only matters
+If the knowledge would help on a different project, it's global. If it only matters
 in this codebase, it's per-project. **When in doubt, per-project** — promotion is cheap, and
 the promotion bar is the same "useful in ≥2 projects" rule used for patches.
 
@@ -167,6 +167,9 @@ the pre-check stays cheap.
   release — for each memory whose fix is a local patch, does the patch still apply against the
   installed version? If upstream landed it, delete the memory and drop the patch.
 - Have entries grown bloated — bodies *or* index lines (§5)? Can any be consolidated?
+- Does any skill or template name a studio? `generate-agents.py` prints these as warnings. Clear
+  them per [studio-agnostic-tooling](../../memory/preferences/studio-agnostic-tooling.md), or
+  raise them. Don't skip them as noise.
 - Does any conflict with [mission.md](../../memory/preferences/mission.md) or
   [follow-site-conventions](../../memory/preferences/follow-site-conventions.md) — i.e.
   diary-shaped rather than watch-and-suggest?

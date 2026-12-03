@@ -105,7 +105,7 @@ Cost at EM's volume: about 1.5¢ per answered question.
   rewordings.
 - **Settings:** hours per day (holidays = close the day that week), a reach-out promise,
   survey years (upload to private storage, release time). Early release is limited to
-  augustash.com accounts.
+  the studio's own staff accounts.
 
 ## 6. Learning, without letting readers steer it
 

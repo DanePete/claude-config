@@ -25,14 +25,9 @@ The code is the project's short name, upper-cased. Tests on these sites are tagg
 
 ## What differs on an AshenRayne site
 
-- **No plans.** POM is an August Ash offering. Every round covers everything: the updates plus
-  every pass pom-plus describes, and the client gets one report, billed monthly. Never name POM,
-  POM+ or a plan in the record, or offer an upgrade (Kaza, 2026-10-19).
-- **Prices stand alone.** A Work row states the price (*$400*), never hours × rate.
-- **The record carries the passes in the Health bar**, not a POM+ bar: see client-report,
-  *AshenRayne records*.
-- **The studio mark is the Ashen Rayne shield**, not the August Ash A
-  ([doc-studio-mark](../preferences/doc-studio-mark.md)).
+See [studio-differences](../preferences/studio-differences.md): no plans, prices stated alone,
+the Health bar, the shield, hosted docs. Never name POM, POM+ or a plan in an AshenRayne record,
+or offer an upgrade (Kaza, 2026-10-19).
 
 ## Accessibility quarters
 

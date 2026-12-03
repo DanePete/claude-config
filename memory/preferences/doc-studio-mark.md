@@ -6,19 +6,20 @@ space above and below. It is a sign-off, not a masthead: small, alone, after the
 text.
 
 - **August Ash work** → the A mark:
-  [templates/brand/august-ash-mark.svg](../../templates/brand/august-ash-mark.svg)
+  [templates/brand/augustash/mark.svg](../../templates/brand/augustash/mark.svg)
   (two-tone blue, from the augustash.com `logo_mark` block). Inline the SVG as-is.
-- **Ashen Rayne work** → the shield:
-  [templates/brand/ashen-rayne-shield.svg](../../templates/brand/ashen-rayne-shield.svg),
-  the shield alone from the new Ashen Rayne logo (Kaza, md 2026-11-21: "use just the shield").
-  A vector, so it stays sharp at any size. Inline the SVG as-is; its IDs carry an `ar-`
-  prefix so it can't collide with a page's own. The wordmark is left out on purpose: it is
-  set in a light cream meant for a dark ground and would vanish on a white doc.
+- **Ashen Rayne work** → the *Ashen Rayne — imagined* hover credit:
+  [templates/brand/ashenrayne/credit.html](../../templates/brand/ashenrayne/credit.html).
+  At rest it is the shield ([shield.svg](../../templates/brand/ashenrayne/shield.svg), the
+  vector from the new logo, inlined as-is; its IDs carry an `ar-` prefix so they can't collide
+  with a page's own). On hover or focus the wordmark slides out of it, then *IMAGINED*. The
+  wordmark is the [sprite](../../templates/brand/ashenrayne/sprite.png) used as a mask filled
+  with the doc's ink, so it reads on a white doc where the logo's cream wordmark would vanish.
 
-  This replaced the earlier mark on record, a hover credit (colour shield sliding out a
-  wordmark, from the dmx-power.com footer sprite) and its 35×44 PNG shield. Docs built
-  before 2026-11-21 still carry that one inline: swap it in when a doc is next edited,
-  not in a sweep of its own (Kaza, md 2026-11-21).
+  On 2026-11-21 (md) the credit was dropped for the bare shield at 88px; Kaza reversed that on
+  local49 2026-12-01: *"For the AR logo, I still want the AshenRayne Imagined."* Docs signed
+  with the bare shield, or with the credit's old 35×44 PNG shield, get the credit with the
+  vector shield when next edited, not in a sweep of their own.
 
 Which studio a project belongs to is a per-project fact. When it isn't recorded, ask.
 
@@ -32,8 +33,8 @@ consistent without adding a masthead that competes with the content.
   The mark pads **both** sides itself. Leaving the bottom to "the page's own padding" once
   left the shield flush against the bottom edge, because the credit sat after the padded
   content column, outside it (Kaza, DMX catalog questions, 2026-09-30). About **56px wide** for
-  the A mark and **88px tall** for the shield (Kaza doubled it from 44px, DMX locations
-  review, 2026-11-22).
+  the A mark. The Ashen Rayne credit's shield is **88px tall**, its wordmark half that
+  beside it, as the template sets them (Kaza, local49 2026-12-01).
 - Inline it either way. [[deliverables-as-html-files]] requires a doc that opens offline,
   so never link the file.
 - Both marks are full colour and read on light and dark grounds. Don't recolour them to

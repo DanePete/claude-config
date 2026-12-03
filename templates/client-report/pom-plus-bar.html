@@ -127,6 +127,15 @@
 .pom.live .pom-close{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
 .pom.live .pom-close:hover{background:rgba(255,255,255,.18)}
 .pom.live.no-slide .pom-shell{transition:none}
+/* First look: the label pulses once while the bar sits open, before it slides down. */
+.pom-label{transform-origin:left center}
+.pom-label.pulse{animation:pom-pulse .9s ease-in-out}
+@keyframes pom-pulse{0%,100%{transform:scale(1);text-shadow:none}45%{transform:scale(1.2);text-shadow:0 0 18px rgba(108,198,224,.9)}}
+/* Only the strip shows during the first look: the open shell is clipped to the bar's height, so
+   its ground never fills the screen and the page under it stays clickable (Kaza, MAC 2026.12). */
+.pom.live.intro .pom-shell{clip-path:inset(0 0 calc(100% - var(--bar-h,58px)) 0)}
+.pom.live.intro .pom-bar{border-bottom-color:transparent}
+.pom.live.intro:not(.no-slide) .pom-shell{transition:transform .76s cubic-bezier(.45,0,.2,1)} /* the first-look slide down: an unhurried glide, twice a pass opening; +20% (.46s) was invisible (Kaza). Not while no-slide holds it open, or it glides up first. */
 @media (prefers-reduced-motion:reduce){.pom.live .pom-shell{transition:none}}
 /* Running total, right end of the bar: visible open or closed. */
 .pom.live .pom-total{display:flex;align-items:baseline;gap:8px;margin-left:auto;flex:none;padding-left:12px;white-space:nowrap;font-size:13px;color:var(--pom-muted)}
@@ -295,6 +304,34 @@ dialog.summary h3{margin:0 0 14px;color:var(--deep);font-size:20px}
   bar.classList.add('live');
   function setBarH(){bar.style.setProperty('--bar-h',strip.getBoundingClientRect().height+'px');}
   setBarH();window.addEventListener('resize',setBarH);
+  // First look: the bar loads open with no pass showing, pulses its label once the page has
+  // loaded, then slides down to its strip, so nobody misses that POM+ is there (Kaza, MAC
+  // 2026.12). Once per page load. In a combined file only the site shown first plays it.
+  (function(){
+    var bar=document.querySelector('aside.pom'); if(!bar)return; // older bars name it differently
+    var done=false, C=window.parent!==window&&window.parent.__combined;
+    function intro(){
+      if(done)return;done=true;
+      if(C){if(C.introPlayed)return;C.introPlayed=true;}
+      if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      if(bar.querySelector('.pom-tab[aria-expanded="true"]'))return;
+      bar.classList.add('no-slide','is-open','intro');
+      bar.addEventListener('click',function(){bar.classList.remove('intro')},{capture:true,once:true}); // a tab opened mid-intro shows whole
+      var label=bar.querySelector('.pom-label');
+      function down(){
+        if(label)label.classList.remove('pulse');
+        if(bar.querySelector('.pom-tab[aria-expanded="true"]')){bar.classList.remove('intro');return;} // the reader opened a pass meanwhile
+        bar.classList.remove('no-slide');
+        requestAnimationFrame(function(){requestAnimationFrame(function(){bar.classList.remove('is-open')})});
+        setTimeout(function(){bar.classList.remove('intro')},820); // after the slide
+      }
+      function pulse(){if(label){label.classList.remove('pulse');void label.offsetWidth;label.classList.add('pulse');}setTimeout(down,950);}
+      function go(){setTimeout(pulse,300);}
+      if(document.readyState==='complete')go();else window.addEventListener('load',go,{once:true});
+    }
+    window.__pomIntro=intro;
+    if(!C||(window.frameElement&&window.frameElement.classList.contains('is-active')))intro();
+  })();
 
   function passOf(t){return document.getElementById(t.getAttribute('aria-controls'));}
   function tabOf(p){return tabs.filter(function(t){return passOf(t)===p})[0];}

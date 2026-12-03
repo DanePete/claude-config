@@ -1,8 +1,8 @@
 <!--
-  Health bar: a drop-in for maintenance-record.html, for every AshenRayne client. The
-  client-report skill, §7 Components, "AshenRayne records: the Health bar", says why it
+  Health bar: a drop-in for maintenance-record.html, for clients of a studio without plans. The
+  client-report skill, §7 Components, "Records without plans: the Health bar", says why it
   looks and behaves the way it does; this file is how. It carries the same passes as the
-  August Ash POM+ bar (pom-plus-bar.html), untiered and unnamed: never the word POM. The
+  POM+ bar (pom-plus-bar.html), untiered and unnamed: never the word POM. The
   two bars share behaviour, not styling, and never appear in the same record.
 
   Three blocks, each pasted once into the record:
@@ -29,7 +29,7 @@
       and faint. Keep the traced mark and tile in the project's .claude/docs/pom/brand/
       for the next round.
     - Work rows state the price alone ("$400"): no hours, no rate, no plan chip.
-    - Swap the studio mark for Ashen Rayne's (memory/preferences/doc-studio-mark.md).
+    - Use the studio's mark (memory/preferences/doc-studio-mark.md).
 
   The bar adds no approval logic of its own. Its items are ordinary .panel / .decision /
   .todo markup that the record's script makes approvable; the bar reads the same
@@ -83,7 +83,7 @@
 /* The label: client code, a beating heart, an italic Health. */
 .hb-label{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:.04em;white-space:nowrap;color:#fff}
 .hb-label i{font-weight:800;font-size:16px;letter-spacing:.01em}
-/* AshenRayne's sign that a site is being looked after: a double beat about every 1.2s. */
+/* The studio's sign that a site is being looked after: a double beat about every 1.2s. */
 .heart{width:17px;height:17px;flex:none;color:#fff;transform-origin:50% 55%;animation:hb-beat 1.2s ease-in-out infinite}
 @keyframes hb-beat{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.2)}20%{transform:scale(1.02)}30%{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.heart{animation:none}}

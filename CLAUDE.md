@@ -41,9 +41,12 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Data gets the house treatment](memory/preferences/house-data-treatments.md) — before rendering a phone number or email on any site, mock or proposal; settled across projects
 - [Check what already exists before writing code we maintain](memory/preferences/prefer-existing-tooling.md) — before building a cron, queue, cleanup or expiry mechanism; and before reporting a setting as unconfigured
 - [Memory structure](memory/preferences/memory-structure.md) — topic/specific.md layout and organization rules
+- [Skills and tooling stay studio-agnostic](memory/preferences/studio-agnostic-tooling.md) — before naming either studio in a skill or template, or writing a step that differs by studio
+- [What differs by studio](memory/preferences/studio-differences.md) — a step depends on which studio the project is: plans, pricing, record bar, trackers, doc hosting
 - [Reference scripts, don't embed](memory/preferences/reference-scripts-not-embeds.md) — scripts live in templates/ and are linked by path, never pasted into a note
 - [DDEV workflow](memory/preferences/ddev-workflow.md) — always use ddev for CLI commands
 - [ddev Mutagen sync lag](memory/preferences/ddev-mutagen-sync-lag.md) — a file written inside the container reads stale on the host, so the command looks like it failed
+- [Turn Mutagen off when you start on a site](memory/preferences/ddev-mutagen-off.md) — starting work on any ddev site; also a container pegged by a sync agent, or Mutagen on despite the global setting
 - [Memory audit process](memory/preferences/memory-audit.md) — audit triggers and the `last_audit` daily floor
 - [Leave stopwords out of method names](memory/preferences/method-naming.md) — no `a`/`an`/`the`/`to`; also trips Drupal's ValidFunctionName sniff
 - [Style rules cover as much ground as possible](memory/preferences/style-rules-cover-ground.md) — before scoping a style fix to one page or instance; Kaza's rule on uniformity
@@ -61,7 +64,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Run cex before commit rounds](memory/preferences/cex-before-commit.md) — before drawing commit boundaries on a Drupal project; the first export after a gap carries other sessions' config
 - [Load the design skill when the work has to match something](memory/preferences/use-design-skill.md) — when design judgment is left; skip it for prescriptive handed-over values
 - [Deliverables are HTML files, not Claude artifacts](memory/preferences/deliverables-as-html-files.md) — before publishing a report, audit, findings page or mockup, deciding where a client doc is stored, or a docs connector says to start a doc
-- [Sign generated docs with the studio mark](memory/preferences/doc-studio-mark.md) — finishing any client or team doc; which mark (AAI A or Ashen Rayne shield) and where the files live
+- [Sign generated docs with the studio mark](memory/preferences/doc-studio-mark.md) — finishing any client or team doc; which mark (AAI A or the Ashen Rayne imagined credit) and where the files live
 - [Scratch context](memory/preferences/scratch-context.md) — ~/.claude/scratch/ for temporary cross-project context
 - [Reset context before new functionality](memory/preferences/reset-context-before-new-work.md) — at the boundary between features on a long session; Kaza's ~70% rule
 - [git reflog expire --all destroys every stash](memory/preferences/reflog-expire-eats-stashes.md) — before any reflog expire, gc --prune, or "remove an unreachable commit" recipe on a working clone
@@ -81,7 +84,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [A legacy URL's pageviews say nothing about the words in it](memory/preferences/traffic-count-is-not-a-search-signal.md) — before citing an old URL's traffic as evidence for a word, a label, a slug or a heading
 - [Prove code is dead against its consumers](memory/preferences/prove-code-is-dead.md) — before deleting code that looks dead, or concluding a change is a no-op because saved state is unchanged
 
-#### August Ash standards
+#### Standards
 
 - [How standards work](memory/standards/how-they-work.md) — every update round, before writing a standard, or when a dev wants to override one
 - [Outbound call timeouts](memory/standards/outbound-call-timeouts.md) — any call to a vendor during a page request; also php-slow led by a third-party call, or workers maxing out
@@ -127,6 +130,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [GTranslate integration](memory/drupal/gtranslate-integration.md) — choosing hosted-subdomain vs the subdirectory addon, which saturates PHP-FPM
 - [Cache bin that survives drush cr](memory/drupal/persistent-cache-bin.md) — keeping a warm store from being wiped by a full cache flush
 - [Edge TTL apart from the browser TTL](memory/drupal/edge-ttl-vs-tag-purge.md) — giving one page a shorter edge TTL, or the edge a longer one than browsers; and why TTL beats tag-purge
+- [A Pantheon listing never purges on a list change](memory/drupal/pantheon-list-tags-never-purge.md) — a listing or list-built JSON stays stale at the edge for hours after content edits, while visible items do update
 - [A Solr core keeps documents under an old site hash](memory/drupal/solr-stale-site-hash.md) — a Search API view returns far more results than the site has content, while status says 100% and clear + reindex change nothing
 - [Solr rejects every document with "inconsistent index options"](memory/drupal/solr-inconsistent-index-options.md) — an index stuck short of 100% with that 400 on every write, and clear + reindex failing identically
 - [A cloned environment reports 100% indexed and returns nothing](memory/drupal/solr-empty-after-content-clone.md) — search is dead on a freshly cloned environment while status says 100%; also before trusting search-api:status after any DB copy
@@ -200,6 +204,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 
 - [POM plans](memory/pom/levels.md) — at the start of every update round, and before offering a client a higher maintenance plan; who is on POM+
 - [AshenRayne sites](memory/ashenrayne/sites.md) — at the start of a round on an AshenRayne site; which sites they are and the few things that differ from August Ash
+- [AshenRayne hosts its docs](memory/ashenrayne/doc-hosting.md) — sending a client doc on an AshenRayne Drupal site; the ar_docs commands
 - [Augustash repositories](memory/augustash/repositories.md) — GitHub orgs to check before building from scratch; also who a handle is, before naming a module's maintainer
 - [Deploys run through launcher](memory/augustash/launcher-deploy.md) — before any Pantheon deploy, or reaching for raw `terminus env:deploy`; the tool, its invocation, and running live when asked
 - [Neo module skills sync](memory/augustash/neo-skills-sync.md) — after bumping a neo module, the project's `.claude/skills/` copies still hold the old text
@@ -226,7 +231,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [A carried fix that conflicts may be obsolete](memory/augustash/carried-fix-obsolete-check.md) — before resolving a merge conflict on a local fix carried against a fast-moving upstream, or rebasing one forward
 - [Internal package distribution](memory/augustash/internal-package-distribution.md) — before committing any `.claude/skills` copy, or when a Pantheon build fails on a modified `.claude/skills/**`; also the dirty-vendor trap
 - [Pantheon Secrets](memory/augustash/pantheon-secrets.md) — terminus secrets vs the legacy secrets.json; also when a per-env set errors that the secret does not exist, or a PEM value refuses to set
-- [ddev-drupal Pantheon site var](memory/augustash/ddev-drupal-pantheon-site-var.md) — three generations of site/env var names in `.ddev/config.yaml`; grep all forms
+- [ddev-drupal Pantheon site var](memory/augustash/ddev-drupal-pantheon-site-var.md) — three generations of site/env var names in `.ddev/config.yaml`; also a dev who keeps restoring the old names for `ddev pull pantheon`
 - [ddev exec expands your variables before bash sees them](memory/augustash/ddev-exec-var-expansion.md) — a `bash -c` dies on "X: unbound variable" one line after you set X, or a script you just wrote 127s as not found
 - [ddev gulp's ddev/ddevWatch tasks die on an opaque JSON error](memory/augustash/ddev-gulp-in-container.md) — a gulp task fails with "Unexpected token 'Y'... is not valid JSON" and nothing names ddev as the cause
 - [ddev db pull guard](memory/augustash/ddev-db-pull-guard.md) — hesitating to `ddev restart` in case the post-start pull clobbers your local database; it won't
@@ -254,7 +259,6 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [AIOSEO writes llms.txt as a static file](memory/wordpress/aioseo-llms-txt-static-file.md) — production serves your local .ddev.site URLs; also any plugin generating a file into the web root
 - [terminus wp returns no output at all](memory/wordpress/wp-cli-silent-on-pantheon.md) — WP-CLI commands exit 0 printing nothing, or eval-file silently does nothing; check before any destructive run
 - [Object Cache Pro survives a database clone](memory/wordpress/object-cache-survives-db-clone.md) — wp-admin and get_option() show pre-clone settings, and the site behaves that way too; also before guarding a destructive script on an option
-- [AIOSEO nulls its Head object in AJAX and cron](memory/wordpress/aioseo-rest-head-null-ajax-cron.md) — WooCommerce product webhooks fail and it reads as a broken scheduler; the queue looks healthy while events silently stop
 - [A plugin calling the site on itself holds PHP workers](memory/wordpress/background-loopback-holds-workers.md) — max_children clumps while staff edit; slow log parked in wp_remote_post; SearchWP indexing on a small Pantheon plan
 - [WordPress robots.txt on Pantheon](memory/wordpress/robots-txt-on-pantheon.md) — before changing robots rules on a WordPress site, or a rule that shows in robots.txt yet crawlers ignore
 - [PHP session GC never runs on Pantheon](memory/wordpress/pantheon-session-gc-never-runs.md) — the database is mostly one session table; also before reserving a quiet window to rebuild a bloated table
@@ -357,7 +361,7 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [ai-visibility](skills/ai-visibility/SKILL.md) — tracking whether a brand shows up in ChatGPT, Gemini, Copilot or Perplexity answers, running a weekly round, or deciding what to change to appear; also counting the visitors those answers send
 - [brand-lab](skills/brand-lab/SKILL.md) — designing a logo, mark, crest, monogram or wordmark, or choosing a brand typeface, as a live vector lab the owner steers by eye
 - [client-proposal-review](skills/client-proposal-review/SKILL.md) — a client hands over a set of decisions (a menu, a design round, a feature list) and some of it would make the site worse
-- [client-report](skills/client-report/SKILL.md) — writing any client doc: a pitch, an audit, a request response or the monthly maintenance record; owns the doc design system
+- [client-report](skills/client-report/SKILL.md) — writing any client doc: a pitch, an audit, a request response, the monthly maintenance record or a completed-work list of a block's hours; owns the doc design system
 - [content-audit](skills/content-audit/SKILL.md) — reducing a legacy CMS's content before migrating it, plus the overlap sweeps for both sides of the migration
 - [content-migration-to-components](skills/content-migration-to-components/SKILL.md) — building a page out of migrated content: what shape it is, reuse/extend/build-new, and verifying the result
 - [content-seo-review](skills/content-seo-review/SKILL.md) — a page's copy has to be found: headings that match their sections, sections that quote alone, the searcher's words; judged by ai-visibility's per-page citations
@@ -366,5 +370,6 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [log-audit](skills/log-audit/SKILL.md) — auditing site traffic: an integration broke, a client reports errors from a system you can't see, or a dev drops a log export for a health-and-security sweep; also sizing a facet-crawler challenge threshold
 - [memory-management](skills/memory-management/SKILL.md) — writing, curating, or auditing a memory: qualification, tier, index-entry form, and the commit steps
 - [pom-plus](skills/pom-plus/SKILL.md) — an update round for a POM+ client: the per-round log, performance, bot and search passes, and the quarterly accessibility scan
+- [product-cutout](skills/product-cutout/SKILL.md) — cutting products out of their photos in batches (folders or a Dropbox of product folders) on macOS, and rebuilding bad edges from measured structure; also a cutout with a border, rim, missing part or bad edge
 - [site-chat](skills/site-chat/SKILL.md) — building or extending an AI chat that answers from a client's own pages and data and brings qualified readers to an advisor, live or as a lead
 - [site-update](skills/site-update/SKILL.md) — a dependency round on a site (Drupal or WordPress); owns patch triage, so also when a patch fails to apply or an edited one seems ignored; and after upgrading ddev

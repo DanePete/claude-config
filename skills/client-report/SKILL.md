@@ -1,6 +1,6 @@
 ---
 name: client-report
-description: Build an evidence-led client report or rebuild pitch — gather real data, frame it so it sells without overclaiming, and ship it as a self-contained branded HTML page. Use for rebuild bids, site audits, discovery findings, value summaries, the monthly maintenance record every site-update round ends with, response documents answering a written request (legal demand, client questionnaire, post-incident), or any document where we tell a client what we found and what we would do about it. Owns our doc design system and components for every client doc. Not for internal or technical write-ups, and not when the finding is one the client would rather be told than sent — confirm a document is actually wanted before building one.
+description: Build an evidence-led client report or rebuild pitch — gather real data, frame it so it sells without overclaiming, and ship it as a self-contained branded HTML page. Use for rebuild bids, site audits, discovery findings, value summaries, the monthly maintenance record every site-update round ends with, a completed-work list of the hours a plan block bought (from Harvest), response documents answering a written request (legal demand, client questionnaire, post-incident), or any document where we tell a client what we found and what we would do about it. Owns our doc design system and components for every client doc. Not for internal or technical write-ups, and not when the finding is one the client would rather be told than sent — confirm a document is actually wanted before building one.
 ---
 
 # Client report
@@ -257,6 +257,26 @@ small win however clever it was: the page is minor, rarely read and boring. Site
 data integrity that makes accurate faceted search possible is a huge win, because the
 surface is the entire catalog. Rank by that product — never by how hard the work felt
 or how long it took, which is the ordering that comes naturally and is always wrong.
+
+**Urgent items go first, in every list** (Kaza, MAC 2026.12). Within any list of items (a
+*Next* group, a POM+ pass's items, held items), the Urgent ones sit at the top, and the list's
+normal order applies below them and among several Urgent ones. This beats the order a
+dependency suggests: on MAC the urgent side door had sat under the Cloudflare item it pointed
+up to, so it moved first and its cross-reference became *(below)*. The fixed order of the
+sections and the POM+ passes doesn't move.
+
+**Point to things by name, never by position** (Kaza, MAC 2026.12). *Above* and *below* are
+true in the markup and wrong on screen: POM+ shows one pass at a time, and a combined file shows
+one site, so "the Allegiant request above" pointed at a pass the reader couldn't see. Name the
+section or pass ("covered under Access log", "see Fixed"), or the neighbouring item when it sits
+in the same list ("the next item"). *Below* is fine only for what directly follows in the same
+view: a price row, the list a sentence introduces.
+
+**And link the reference** (Kaza, MAC 2026.12), so a reader who missed the item can go to it:
+`<a href="#pom-side-door">the side door</a>`. The POM+ bar opens the pass that holds the target
+and scrolls to it. A pointer to another site's record in a combined file is
+`<a href="#id" data-site="metro">`. `combine.py` switches sites and follows it there, and a
+standalone record shows it as plain text, so the copy has to read without the link.
 
 **Order the list the way the client's own site is organised.** The main menu is
 usually the best available proxy, because it already encodes what they consider
@@ -598,8 +618,9 @@ session (Kaza, sisal 2026-11-03).
    tested and what already works, then shows the whole path to the client's requirement
    (accessibility-compliance §7); our pacing notes stay in the project's
    `.claude/memory/accessibility-plan.md`.
-   **Every AshenRayne client gets the passes too**, untiered and unnamed, in the *Health*
-   bar (§7, *AshenRayne records: the Health bar*) and never the word POM.
+   **A studio without plans gives every client the passes too**, untiered and unnamed, in the
+   *Health* bar (§7, *Records without plans: the Health bar*), and never names a plan. Which
+   studio sells plans: [studio-differences](../../memory/preferences/studio-differences.md).
 5. **Next**: where the action is (Kaza, cal 2026-10-19). Work from the ordinary POM
    round comes first, Urgent first and then by importance. Then come the POM+ headings
    that have work, mirrored from *POM+* in the same order, each holding its own items
@@ -619,8 +640,7 @@ session (Kaza, sisal 2026-11-03).
    "How we…" fragment, and not "We can…", which reads as us selling rather than
    working with them (Kaza, cal 2026-10-19). Keep it to one short line.
 6a. **Plan** — offer the next POM plan up, only when it is the right plan for
-   this site, and never one that isn't approved yet. Never on an AshenRayne site: they
-   have no plans. Which plan fits, and the rule
+   this site, and never one that isn't approved yet. Never for a studio without plans. Which plan fits, and the rule
    behind offering it, are in [memory/pom/levels.md](../../memory/pom/levels.md).
    Name what the plan would do for *this* site, from what the round found: a
    commerce site's bot traffic, a listing site's search. When it doesn't fit, cut
@@ -632,8 +652,7 @@ session (Kaza, sisal 2026-11-03).
    (*"Problems like this month's part-number search would turn up on their own"*). No
    price, no ask. Before drafting one, check the project's `.claude/memory/` for a hold
    on plan offers to that client.
-7. **The studio mark**, centred at the very bottom. For August Ash that means the A
-   shape alone, not the wordmark. See
+7. **The studio mark**, centred at the very bottom: the mark alone, not the wordmark. See
    [doc-studio-mark](../../memory/preferences/doc-studio-mark.md). Once a
    round's template is built, this is the step that gets dropped.
 
@@ -823,6 +842,49 @@ vulnerable for longer, and the newer version is supported upstream again (Kaza, 
 
 It also reframes the round's hold list: see site-update, *Reporting back*.
 
+### The completed-work list
+
+The other record of hours: what a block of plan hours bought, sent when a client tops up a
+block, renews, or asks where the time went. People call it a *laundry list*. It has one
+section: a table with **one row per ticket** (number, title, dates worked, hours), a total,
+and the **plan balance** under the table. There are no findings, ideas or decisions in it
+(sisal 2026-12-01, the first one built this way).
+
+[completed-work.py](../../templates/client-report/completed-work.py) builds it from Harvest,
+read-only, in two steps. `notes <project> <from>` prints each ticket's raw entries, which you
+write the descriptions from. Then `build <spec.json> <brand.html> <out.html>` renders the list.
+`brand.html` is the client's most recent doc, usually the maintenance record, and the logo,
+palette, heading bullet and studio mark come from it, so the list matches what the client
+already receives. The spec format is documented at the top of the script.
+
+- **The window starts where the hours were added.** A Harvest project's `notes` field records
+  top-ups, e.g. *"100 additional hours added to Development … on 9/15/26"*. The task-budget
+  `updated_at` dates the change too. Look there before asking the dev for the date.
+- **Write a description only when it adds something.** The title is the client's own ticket
+  subject, so keep it, apart from typos and a `Re: #7` prefix, which the script strips. Write
+  a gloss when the title is vague or the work went beyond it ("Also fixed…"). Take it from the
+  time-entry notes and that window's commits, in the client's words. Clear titles get no
+  gloss.
+- **Time with no ticket** gets its own rows. Project management and meetings form one row,
+  last in the list. Development logged without a ticket gets a row per entry, which you title.
+- **Ticket numbers are plain text, not links.** A help-desk permalink only opens for agents.
+- **The balance is the whole block: plan hours, used, balance.** It doesn't split by Harvest
+  task. Kaza: *"client doesn't need to know how we divide the time."* A Development task
+  37 hours over while PM and meeting time sits unused is our concern, not theirs.
+- **Hours a teammate is about to fix go in the spec's `hours`.** The dev may round off a
+  stray 0.06 by asking a teammate to correct their own entries. Build on the corrected
+  figures and say they're assumed. A manager token can read other people's time but gets
+  **403** on a PATCH unless an admin has let managers edit their reports' time. Don't treat
+  it as a fallback, and don't edit someone's time without them knowing anyway.
+- **Look, as Kaza steered it:** the balance borrows the header's label/value treatment,
+  centered under the table at about 30px, with no rule above it and 32px of space. The table
+  header is sticky. A sticky header needs the table's wrapper free of `overflow`, so it only
+  sidescrolls below 720px. Collapsed borders don't move with a stuck cell, so the header rule
+  is an inset shadow.
+
+It's a one-off sent to the client, so it goes to `~/Desktop/`, not the repo (see
+[deliverables-as-html-files](../../memory/preferences/deliverables-as-html-files.md)).
+
 ---
 
 ## 7. Design
@@ -946,6 +1008,14 @@ Fold what it teaches back into this section.
   pointing at nothing ("That is…", "described above"), fix the pointer in the
   same pass. He accepted those repairs without comment, which is the right
   outcome.
+- *Nothing the reader would assume.* "Nothing else in your account changes"
+  under a request for access, "You can remove the access when we're done", "Let
+  us know once it's added" (the service notifies us anyway), and a line saying
+  who on their team should do a setup were all cut from one doc (Kaza, local49
+  2026-12-01: *"I don't like stating things that should be assumed."*). Each
+  reads as careful while drafting. To the reader it's either obvious or
+  reassurance nobody asked for. Keep a warning only when missing it breaks
+  something (a parameter name that can't be changed once saved).
 - *No ceremony.* No closing stamp, no sign-off paragraph, no "questions are
   welcome". The document ends when its content does, and the studio mark signs
   it.
@@ -1092,6 +1162,12 @@ whatever the length.
   a chevron after the subheading, one group open at a time, the first one open when the
   parent opens. Returning from a detail opened out of a group (a contact card) keeps that
   group open rather than resetting to the first.
+  **Groups that are alternatives start closed, all of them** (Kaza, local49 2026-12-01). Two
+  ways to do one thing (*We set it up* / *You set it up*) are a choice, and opening the first
+  picks it for the reader. Put an **or** between them, outside both groups so it shows while
+  they're closed: the word on the left, indented to line up with the panels' text, and a dashed
+  rule running from it to the right edge. Dashes carry about half a solid line's ink, so take
+  the rule a step darker than the doc's hairline (local49: muted at 55%) or it fades out.
 - **One section open at a time, the first one on load** (Kaza, cal 2026-10-19).
   Opening a section, by its heading or the nav, closes whichever was open, and clicking
   an open heading closes it. A `#hash` on load opens that section instead of the first.
@@ -1145,8 +1221,9 @@ page and POM+ headings in *Next*:
   screen), covering the report: the pass reads on the bar's own ground, in a dark scheme
   (translucent panels, light text, the brand's bright blue for tags, light red for Urgent,
   light green for approved). Close or Escape slides it down; focus returns to the tab.
-- **POM+ is a state, not a place.** In a combined file, switching sites while POM+ is open
-  lands on the new site's POM+, on the same pass when it has one, without the slide.
+- **Each site starts normal.** In a combined file, switching sites closes POM+ and opens the
+  new site at the top of its record. Carrying the open pass across sites (an earlier rule) read
+  as the doc remembering a state the reader didn't ask for (Kaza, MAC 2026.12).
 - **Each pass holds its own items.** Findings and the Work items that act on them sit together
   under the pass, each Work row carrying a *POM+* chip so it reads as POM+ spend. The client's
   own tasks sit at the end of a pass as a done-toggle list headed *For your team*, introduced
@@ -1154,16 +1231,21 @@ page and POM+ headings in *Next*:
 - **Save shows a summary first**: what's selected, grouped (per site in a combined file, then
   POM+ / Work), with the total, ending "Send us the saved document and we'll get it done."
   Then the file saves.
+- **It opens with a first look** so nobody misses it: the bar loads open with no pass showing,
+  its label pulses once after the page loads, then it slides down to its strip. Once per page
+  load; in a combined file only the site shown first plays it; reduced motion skips it (Kaza, MAC
+  2026.12). Only the strip shows while it sits open: the shell is clipped to the bar's height
+  (`.intro`), because the open sheet's ground filled the screen before the slide (Kaza).
 - **The client copy can drop POM+ wholesale**: remove the `<aside class="pom">` (and any
   `dialog.rules`) and nothing else references it. A dev-review copy keeps it (metro 2026.10:
   the full file went to the reviewer, the stripped one to the client).
 
-**AshenRayne records: the Health bar** (Kaza, local49 2026-10-24). The same bar and the same
-passes, carried in AshenRayne's own way. The August Ash bar above doesn't change, and the two
+**Records without plans: the Health bar** (Kaza, local49 2026-10-24). The same bar and the same
+passes, for a studio that sells no plans. The POM+ bar above doesn't change, and the two
 don't share styling. [health-bar.html](../../templates/client-report/health-bar.html) carries it, extracted
 from local49's October 2026 record.
 - **The label** is the client code, a beating heart and an italic *Health*. The heart is
-  AshenRayne's sign that a site is being looked after (the deploy status line uses it too):
+  that studio's sign that a site is being looked after (the deploy status line uses it too):
   a double beat about every 1.2s, and still under reduced motion.
 - **The ground is the client's brand primary**, so the bar is noticed. White lettering and
   translucent white panels on it, with the brand's second colour as the accent (tags,
@@ -1185,10 +1267,15 @@ from local49's October 2026 record.
   page opens on the bar's ground.
 
 **Several sites, one file.** A client with several sites gets one combined record built by
-`templates/client-report/combine.py` (⚠ not in this package yet: it was built for metro and
-never committed here, so extract it the next time a combined record is built): a site bar of client codes across the top (not domains;
-a row of *.com*s is noise), each site's own record underneath, and a returned copy splits back
-into each site's record. Each site keeps its own POM+ bar, which follows the site bar.
+[templates/client-report/combine.py](../../templates/client-report/combine.py): a site bar of client
+codes across the top (not domains; a row of *.com*s is noise), and each site's own record embedded
+whole in its own frame, so its styles, script and POM+ bar work untouched. Saving from any site writes the whole combined file (a bridge hooks the
+record's `record:snapshot`), so a record must fire that event: the current template does, and an
+older record needs it added. `combine.py split` returns each record, choices intact, to
+`<dir>/<code>/`. `--strip-pom` builds the client copy. The bar opens on the parent's name, set
+larger than the site codes: a long client name is abbreviated to its initials plus *Portfolio*
+(*MAC Portfolio*, Kaza, MAC 2026.12); `--label` overrides it. Rebuilt on the MAC 2026.12 round after the
+October tool (which rescoped every site's CSS into one page) was lost uncommitted.
 
 
 The standing parts our docs are built from. Each one was settled through review, so
@@ -1227,9 +1314,9 @@ earns its place.
   Record the rate a round quoted at in the project's round record, since a later rate
   rise mustn't rewrite what a client was offered. The tag reads *Work*, not *Quote*
   (Kaza, cal 2026-10-19).
-  **AshenRayne clients get the price alone** (*$600*): Kaza doesn't bill them by the
-  hour, he states what he's billing (dmx 2026-10-19). No hours, no rate, no
-  *Approximately*. The same goes for billed work and anything else priced in the doc.
+  **A studio that doesn't bill by the hour states the price alone** (*$600*; dmx
+  2026-10-19, see [studio-differences](../../memory/preferences/studio-differences.md)). No
+  hours, no rate, no *Approximately*. The same goes for billed work and anything else priced in the doc.
 - **A Limit row names what holds the site back**, stated as the case: what it could
   be, and what stands in the way. Meridian's order-process panel ends on one: *"far
   more potential than it can reach today, and getting there takes a rebuild."* It's a
@@ -1239,7 +1326,7 @@ earns its place.
   reads as a win: a green tag on a green-tinted row (about 12%; lighter vanishes on a
   coloured panel), no border and no top rule. An outline was tried and cut (Kaza, su
   2026-10-19). Every amount in a doc takes this `x hrs @ $rate = $total` form,
-  except on AshenRayne docs, which state the price alone.
+  except where the studio states the price alone.
 
 **Approving work: the client picks what we do and sends the doc back** (Kaza, cal
 2026-10-19). The colours below are cal's; carry the concept, not the hexes. Approved
@@ -1322,17 +1409,9 @@ anything with neither (a task for the client's own team) is not.
   Gmail flags each attachment separately and its verdicts repeat. Test the save in
   firefox-solo by stubbing `window.showSaveFilePicker` and capturing what it writes, and by
   capturing the `Blob` from `URL.createObjectURL` for the fallback.
-- **For an Ashen Rayne client on Drupal, host the doc instead of attaching it.** The
-  [`ashenrayne/ar_docs`](https://github.com/ashenrayne/ar_docs) module serves the doc
-  unchanged at a private link per recipient. Save posts the answers to the site, so it works in
-  every browser and there's no file to send back. The tally on Save becomes **Finish** at 100%,
-  and that first complete save emails support@ashenrayne.com. Pipe the built file in with
-  `cat doc.html | drush ar-docs:add <slug> - --recipient=<name> --uri=<public address>`, and
-  read the answers with `ar-docs:answers` or `ar-docs:render`. It needs nothing from the doc:
-  answers are already in its markup, which is why that convention matters. Kaza, md
-  2026-11-22: after the Gmail refusal, *"what if we host the docs … and have them fill them out
-  there?"* First use: the DMX locations reviews, one doc per rep. A one-person doc says
-  "your", not their name.
+- **Where the studio hosts its docs, host instead of attaching.** Save posts the answers to
+  the client's site, so there's no file to send back. Whether it does, and how, is in
+  [studio-differences](../../memory/preferences/studio-differences.md).
 - State lives in the markup as `data-approved="true"`, and the saved file is a snapshot
   reset to how the page ships (sections open, script-added controls stripped), so the
   returned copy opens with their choices marked and still reads in full without script.
@@ -1448,7 +1527,7 @@ today?"*): it's an ask in disguise, and it was cut. Scoping starts when they rea
 out.
 
 **Verify every link before it goes in.** Fetch it and read the page title. When
-Cloudflare answers a script with 403, as augustash.com does, load it in the headless
+Cloudflare answers a script with 403, as many sites behind it do, load it in the headless
 browser. A pricing or renewal link that 404s in a client's hands undoes the note it
 sits in.
 

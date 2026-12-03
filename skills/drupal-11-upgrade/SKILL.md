@@ -1,9 +1,9 @@
 ---
 name: drupal-11-upgrade
-description: Run a Drupal 10 → 11 upgrade on a Pantheon-hosted augustash site, from composer constraints through multidev verification. Covers the platform gates (MariaDB 10.6, symfony/runtime), the failure modes that report success (stale patches, drush bootstrapping over a WSOD), and the jQuery 4 / PHPUnit 11 fallout. Use when upgrading a site to D11, or when a D11 site behaves oddly after an upgrade. NOT for D9→D10, and not for routine minor-version bumps.
+description: Run a Drupal 10 → 11 upgrade on a Pantheon-hosted site, from composer constraints through multidev verification. Covers the platform gates (MariaDB 10.6, symfony/runtime), the failure modes that report success (stale patches, drush bootstrapping over a WSOD), and the jQuery 4 / PHPUnit 11 fallout. Use when upgrading a site to D11, or when a D11 site behaves oddly after an upgrade. NOT for D9→D10, and not for routine minor-version bumps.
 ---
 
-# Drupal 10 → 11 upgrade (Pantheon / augustash)
+# Drupal 10 → 11 upgrade (Pantheon)
 
 The upgrade itself is usually a one-day job. What costs days is a specific class
 of failure: **things that report success while being broken.** Drush bootstraps
@@ -291,6 +291,22 @@ current version also stopped clobbering the field's `#description`. Following
 core fixed the fatal *and* restored the field's real help text, which the fork
 had been overwriting with a format hint for years.
 
+**A theme template that prints an array now 500s the page.** `Element::children()`
+used to raise `"X" is an invalid render array key` as an `E_USER_ERROR`, which
+Drupal logged and rendered past. D11 throws `InvalidArgumentException` instead,
+so a years-old template bug becomes a fatal. On wac (2026-12-02) the theme's
+`address-plain.html.twig` override printed `{{ locality }}`, which the formatter
+passes as `{code, name}`. Every school page 500'd. Its preprocess had the
+same bug, putting "Array" into the directions URL. The October live-clone rehearsal missed it
+because no node with an address was crawled; the go-live crawl of every node in
+the small bundles caught it. Diff each theme override of a module template
+against the module's current copy, and look for subfields printed bare:
+
+```bash
+for f in $(find web/themes/custom web/themes/*/templates -name '*.html.twig' 2>/dev/null); do
+  m=$(find web/modules/contrib -name "$(basename $f)" | head -1); [ -n "$m" ] && echo "$f <> $m"; done
+```
+
 **Grep for the removed APIs directly** — it costs seconds and finds the same
 class of bug in contrib you'd otherwise hit one form at a time:
 
@@ -510,7 +526,7 @@ least afford to break. Fix the removed APIs; leave the rest.
 None of the above is testable until the theme/module assets recompile, and on an
 older site the build is usually broken before you start.
 
-- **`ddev gulp ddev` can never work.** In the augustash gulpfile `exports.ddev`
+- **`ddev gulp ddev` can never work.** In our theme gulpfile `exports.ddev`
   is the *host-side* task — it shells out to `ddev describe -j`. Run inside the
   container that returns "You executed a ddev command…", and the failure surfaces
   as `SyntaxError: Unexpected token 'Y', "You execut"... is not valid JSON`, which
@@ -656,6 +672,16 @@ code, printed *No pending updates / no changes to import*, and exited 0.
   fatal. Nothing was applied and a rerun was clean once every workflow had
   finished. The launcher now scans the whole list for anything in flight.
 
+**Ship the `php_version` bump ahead of the D11 code, or live 500s while PHP
+converges.** D11's `vendor/composer/platform_check.php` refuses to boot on the old
+PHP, and the code swap lands before the PHP change does. On wac (2026-12-02) live
+was still on PHP 8.2 when the 8.4-only code arrived. Every uncached request
+fataled with `Composer detected issues in your platform … You are running 8.2.36`
+for three minutes (21:46:29–21:49:37 UTC, ~1,360 500s), until the converge
+finished. Edge-cached pages kept serving, so a homepage check saw nothing. D10.3+
+runs on PHP 8.3/8.4, so put the `pantheon.yml` PHP (and database) bump in a
+release of its own a few days earlier. That release has no D11 code to break.
+
 **Expect a burst of PHP errors during the swap, then silence.** Serialized
 Layout Builder objects, a missing `resolvable_uri` typed-data plugin and a
 `PageCache` constructor TypeError, a missing
@@ -754,7 +780,7 @@ curl cannot tell that from a broken query.
       see a submit handler fataling. Locally, set captcha test keys, unlock antibot
       and keep mail off the client's SMTP first:
       [local-form-submission](../../memory/drupal/local-form-submission.md).
-- [ ] The August Ash standards walked (site-update Phase 5), the
+- [ ] The standards walked (site-update Phase 5), the
       [sitemap base URL](../../memory/standards/sitemap-base-url.md) included
 - [ ] Checkout exercised — via the `manual` gateway in tests, and by hand for
       real gateways, which tests deliberately never touch

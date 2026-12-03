@@ -18,7 +18,7 @@
   markup, so a record with none of it ships no Save button. Nothing here loads from
   the network: keep it that way (skill §8, integrity check).
 
-  POM+ clients take pom-plus-bar.html, AshenRayne clients health-bar.html (skill §7,
+  POM+ clients take pom-plus-bar.html, clients of a studio without plans health-bar.html (skill §7,
   Components); each partial's header says where its three blocks go. The script
   below speaks to them through four document events: record:change, record:save,
   record:snapshot and record:reveal. A record without a bar ignores them.
@@ -346,7 +346,7 @@ dialog.note button{padding:8px 20px;border:0;border-radius:999px;background:var(
            use .next-group + h3.subh when work falls under named headings. -->
       <div class="items">
         <!-- A Work row makes the item approvable. Price from memory/pricing/hourly-rate.json;
-             AshenRayne docs state the price alone. -->
+             or the price alone where the studio prices that way. -->
         <div class="panel" id="next-example">
           <h3>An item of work we'd do</h3>
           <p>What it fixes for the client, in their terms.</p>
@@ -434,9 +434,8 @@ dialog.note button{padding:8px 20px;border:0;border-radius:999px;background:var(
   <p>When you've finished, press <strong>Save</strong> in the bar at the top, then email the saved document back.</p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<!-- Studio mark: August Ash below (templates/brand/august-ash-mark.svg). For Ashen Rayne
-     see memory/preferences/doc-studio-mark.md. -->
-<footer class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46.49 32.98" role="img" aria-label="August Ash"><path fill="#1898c1" d="M0,33H16.84a6.57,6.57,0,0,1,6.4-5.11V0Z"/><path fill="#36b8e3" d="M46.49,33H29.65a6.57,6.57,0,0,0-6.4-5.11V0Z"/></svg></footer>
+<!-- Studio mark: inline the studio's mark here, as-is (memory/preferences/doc-studio-mark.md). -->
+<footer class="mark"><!-- studio mark SVG --></footer>
 <script>
 /* Sections and nav: one section open at a time, the first (or the #hash) on load.
    The markup ships open so the doc reads in full without script. */
