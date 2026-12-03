@@ -31,6 +31,10 @@ for dir in "$BASE"/solo-*(N/); do
 done
 mkdir -p "$PROFILE"
 
+# Sweep orphans on every start, the strays included, since a Firefox that
+# restarted itself has no "--profile" left for the pkill above to match.
+"${0:A:h}/firefox-reap.sh" >/dev/null 2>&1
+
 exec node "$SERVER" \
   --tools pages snapshot input network console screenshot utilities script \
   --headless \

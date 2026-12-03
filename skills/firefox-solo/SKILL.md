@@ -75,9 +75,16 @@ other live sessions alike. A killed solo Firefox relaunches on that session's ne
 call, so nothing is lost. `--dry` reports without killing, and a bare run kills only
 orphans.
 
-The dev's own Firefox is never a candidate: it runs neither `--marionette
--headless` nor an MCP profile, and a GUI Firefox with a parent of launchd is
-normal, not an orphan. Do not fall back to curl because of this error.
+It also kills **strays**: an orphaned Firefox whose profile lies outside the dev's own
+profile folder, such as a test browser a harness launched and lost. It reads the profile from
+the process environment as well as its arguments, because a Firefox that restarts itself
+(Safe Mode after repeated kills) drops every argument and escapes `pkill -f` (wac,
+2026-12-03). `firefox-solo.sh` runs a bare reap on every start, so orphans and strays are
+swept whenever a session's solo server starts.
+
+The dev's own Firefox is never a candidate: its profile is under `~/Library/Application
+Support/Firefox`, and a Firefox whose profile can't be read is left alone. A GUI Firefox
+with a parent of launchd is normal, not an orphan. Do not fall back to curl because of this error.
 
 The same stale browser is left behind when the solo server **disconnects mid-session** (the
 tools vanish from the session). Run `firefox-reap.sh --others` first, then ask the dev to run
