@@ -78,6 +78,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Test reminders](memory/preferences/test-reminders.md) — surface existing tests when changing covered code, flag coverage gaps
 - [Trust contrib tests](memory/preferences/trust-contrib-tests.md) — cover only the seam we own; never hit a live external API
 - [No time-based test waits](memory/preferences/no-time-based-test-waits.md) — wait on the condition, never a fixed delay
+- [Time lives in Harvest](memory/preferences/time-lives-in-harvest.md) — any question about hours used, budget left or time spent on a project; nothing else records time
 - [Quote the tooling, not the minutes](memory/pricing/quote-the-tooling.md) — before putting hours on a Work row, especially when our module or harness makes the fix quick
 - [Transactional email on our account](memory/preferences/transactional-email-on-our-account.md) — before pointing a site at the client's existing ESP, or treating the subscription fee as the deciding factor
 - [Proactively clean up cruft](memory/preferences/proactive-cleanup.md) — offer to fix warnings and dead code near the work, in its own commit
