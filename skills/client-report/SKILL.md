@@ -1515,6 +1515,17 @@ yellow-and-white mark vanished on white, so the title block puts it on a rounded
 of the site's header blue. Say so when you do it; it's a departure from the plain
 logo-left title.
 
+**Or put the whole page on the brand ground.** For Waconia's Drupal 11 health check
+(wac, 2026-12-03) the plate, then a purple header band, gave way to Kaza's idea of the
+entire page on their purple. His verdict: *"Styling is great."* The title block stays in
+the house format, on a band of the site's own header colour, with the page a shade
+deeper. Text is white, body copy a softened white. Panels become translucent white
+washes so they keep their shape. The brand's second colour carries the accent, spent
+once boldly (a gold strip and border on the report card) and otherwise on small
+marks. Add a print stylesheet that flips back to white. Offer it when a client's
+identity is a strong colour and the doc is short, and for a dark-ground logo that
+would otherwise need a plate.
+
 **No closing ask to an existing client.** They know how to reach us and who to talk
 to. The whole document is the push, and if it doesn't land, one line won't either. A
 "let's talk" or a contact link at the end reads as needing the work, which undoes
