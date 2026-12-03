@@ -66,8 +66,9 @@ deletion commit on top.
 references, so it opens offline. Keep the design work — the artifact-design
 guidance on palette, type pairing, both-theme tokens and letting layout do the
 spacing is all still worth applying to the HTML; it is only the *publishing
-step* that changes. Then ask where it should go, and default to handing over the
-file rather than filing it anywhere.
+step* that changes. When it's ready for review, open it in the reviewer's default browser (`open <file>`) rather
+than just naming the path (Kaza, wac 2026-12-03). Then ask where it should go, and default to
+handing over the file rather than filing it anywhere.
 
 Pair with [[use-design-skill]] when the page has to match an existing look, and
 [[reference-scripts-not-embeds]] for the related instinct that generated tooling

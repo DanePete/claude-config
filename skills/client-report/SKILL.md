@@ -1538,6 +1538,11 @@ respected, and a print stylesheet that flips dark bands to white.
 
 ## 8. Delivery
 
+- **Ready for review means open in the reviewer's default browser.** When the doc is
+  built and checked, run `open <file>` yourself as part of handing it over. A path in the
+  chat is not a handover: the reviewer would only have to open it themselves (Kaza, wac
+  2026-12-03: *"We make the doc, when ready for review its opened in the users default
+  browser."*). This is the one `open`; the next rule covers every later revision.
 - **Reload the tab the reviewer already has; never `open` again.** `open` makes a new
   tab on every call, and after a dozen notes the reviewer is hunting through duplicates
   (Kaza, su 2026-09-27). `open` once for the first look. After that, reload that same tab
