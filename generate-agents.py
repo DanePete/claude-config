@@ -27,7 +27,7 @@ TOPIC_TITLES = {
     "drupal": "Drupal",
     "wordpress": "WordPress",
     "augustash": "Augustash internal modules",
-    "standards": "August Ash standards",
+    "standards": "Standards",
     "pom": "Augustash internal modules",
 }
 
@@ -180,6 +180,42 @@ def cross_reference_warnings():
     return warnings
 
 
+# Any studio name, lowercase too. Paths and identifiers that must stay literal (the
+# vendor path `augustash/claude-config`, a GitHub org URL, `com.augustash.*`) are not
+# matched; neither is a WordPress plugin's `Author:` header (Kaza: fine to leave).
+STUDIO_RE = re.compile(
+    r"(?<![/.])\b(?:august[\s_-]?ash|ashen[\s_-]?rayne)\b(?!/)", re.I
+)
+AUTHOR_LINE_RE = re.compile(r"^\s*\*?\s*Author:", re.M | re.I)
+STUDIO_DIR_RE = re.compile(r"august[\s_-]?ash|ashen[\s_-]?rayne", re.I)
+
+
+def studio_name_warnings():
+    """Skills and templates that name a studio (see memory/preferences/studio-agnostic-tooling.md).
+
+    A warning, not an error: the hits that predate the rule are a backlog cleared as
+    files are next edited. Paths and identifiers that must stay literal are skipped.
+    """
+    warnings = []
+    files = sorted(SCRIPT_DIR.glob("skills/**/*")) + sorted(SCRIPT_DIR.glob("templates/**/*"))
+    for path in files:
+        if not path.is_file():
+            continue
+        # A file inside a studio's own directory serves only that studio and may name it.
+        if any(STUDIO_DIR_RE.fullmatch(part) for part in path.relative_to(SCRIPT_DIR).parts[:-1]):
+            continue
+        try:
+            text = path.read_text()
+        except (UnicodeDecodeError, OSError):
+            continue
+        text = "\n".join(l for l in text.splitlines() if not AUTHOR_LINE_RE.match(l))
+        hits = len(STUDIO_RE.findall(text))
+        if hits:
+            rel = path.relative_to(SCRIPT_DIR).as_posix()
+            warnings.append(f"{rel} names a studio {hits}× — skills and templates stay studio-agnostic")
+    return warnings
+
+
 def extract_entries(text):
     """Yield (title, path, description) from the memory index section."""
     in_section = False
@@ -277,7 +313,7 @@ def main():
         print("Fix CLAUDE.md and rerun; AGENTS.md was not written.", file=sys.stderr)
         return 1
 
-    for warning in cross_reference_warnings():
+    for warning in cross_reference_warnings() + studio_name_warnings():
         print(f"Warning: {warning}", file=sys.stderr)
 
     entries = list(extract_entries(text))

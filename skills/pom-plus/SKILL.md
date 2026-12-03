@@ -132,7 +132,8 @@ where (Kaza, 2026-10-19).
   what they are.
 - **Does it answer what people ask?** The main pages should state the offer the way
   someone asking an AI would need to read it ("how do I sell my business in Minnesota").
-  Plain answers and FAQ-shaped content get quoted, and marketing copy doesn't.
+  Plain answers and FAQ-shaped content get quoted, and marketing copy doesn't. When a page's
+  copy is the problem, the method is [content-seo-review](../content-seo-review/SKILL.md).
 - **The technical basics still count:** unique titles and meta descriptions, canonicals,
   the sitemap ([pantheon-robots-txt](../../memory/drupal/pantheon-robots-txt.md)), share
   cards ([neo-metatag-description-slogan](../../memory/augustash/neo-metatag-description-slogan.md)),
@@ -152,12 +153,11 @@ missed in that round runs in its next round inside the same quarter. One shared 
 rather than a date per client, keeps the schedule in one head.
 
 **Is it due?** The tracker lists the quarters done per client (`"CAL": ["2026-Q4"]`):
-[memory/pom/accessibility.json](../../memory/pom/accessibility.json) for August Ash clients,
-[memory/ashenrayne/accessibility.json](../../memory/ashenrayne/accessibility.json) for
-AshenRayne sites. If the current quarter isn't in the client's list, it is due.
+one per studio, listed in
+[studio-differences](../../memory/preferences/studio-differences.md). If the current quarter isn't in the client's list, it is due.
 
 ```bash
-python3 -c "import json,datetime as d;t=d.date.today();q=f'{t.year}-Q{(t.month-1)//3+1}';[print(f,q,{k:q in v for k,v in json.load(open('vendor/augustash/claude-config/memory/'+f+'/accessibility.json')).items()}) for f in ('pom','ashenrayne')]"
+python3 -c "import json,glob,datetime as d;t=d.date.today();q=f'{t.year}-Q{(t.month-1)//3+1}';[print(f,q,{k:q in v for k,v in json.load(open(f)).items()}) for f in glob.glob('vendor/augustash/claude-config/memory/*/accessibility.json')]"
 ```
 
 ### The first quarter of a POM+ year: audit and plan

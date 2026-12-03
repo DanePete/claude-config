@@ -1,6 +1,6 @@
 ---
 name: ai-visibility
-description: Track whether a client's brand shows up when buyers ask AI answer engines (ChatGPT, Google/Gemini, Copilot, Perplexity) about what they sell, at a weekly cadence, and turn the result into site and off-site changes. Use when setting up AI or "GEO/AEO" visibility tracking for a site, running a round, reading a round's report, or deciding what to change to show up in AI answers. NOT classic rank tracking (use Search Console), and NOT a content-generation exercise — the method explicitly refuses doorway pages per market.
+description: Track whether a client's brand shows up when buyers ask AI answer engines (ChatGPT, Google/Gemini, Copilot, Perplexity) about what they sell, at a weekly cadence, and turn the result into site and off-site changes. Use when setting up AI or "GEO/AEO" visibility tracking for a site, running a round, reading a round's report, counting the visitors AI answers send (referrers miss most of them), or deciding what to change to show up in AI answers. NOT classic rank tracking (use Search Console), and NOT a content-generation exercise — the method explicitly refuses doorway pages per market.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
@@ -94,16 +94,63 @@ text-searchable datasheet earns its keep.
 
 Per project at `docs/seo/ai-visibility/queries.json`: `site`, `brand` (name, regex patterns,
 domains), `competitors`, `engines` (pinned models), `runs`, and three segments scored
-separately because different levers move them:
+separately because different levers move them (plus an optional fourth):
 
 - **technical** — what a qualified buyer types: specs, standards, certifications. Moved mostly
   by the site.
 - **generic** — "best X for Y". Moved mostly off-site. Track it; don't chase it with pages.
 - **branded** — scored for **accuracy** (`expect` / `reject` regexes), not mention: catches the
   engine confusing the brand with something else, or quoting retired products.
+- **needs** (optional) — a buyer's need in their own words, specific enough to have a right
+  answer: "I need a 2000 watt 12V pure sine inverter charger certified for boat use", "we're
+  speccing inverters for a fleet of Type III ambulances". Tag each with `fits`, the client's
+  product that should win it, so a miss points at a page. Technical queries read like a spec
+  sheet; these read like the conversation a buyer has with ChatGPT, which is where the
+  question now gets asked. Kaza (DMX, 2026-11-25): make them specific enough that showing up
+  is the test.
 
-Keep queries fixed between rounds; a changed query is a new series. Brand patterns must exclude
-collisions (DMX vs the DMX512 lighting protocol).
+**Ask each query in more than one wording.** Different buyers word the same need
+differently, and an engine can answer one wording and miss another, so one fixed sentence
+measures that sentence. Give each query `"variants": [...]`: other wordings of the same
+premise, keeping its specifics (wattage, voltage, standard) so `expect` still holds. Vary the
+voice, not the need: a fleet buyer's shorthand, an owner thinking aloud, a terse search-box
+string. Run *r* asks wording *(r−1) mod n*, the query first, so with `runs: 3` and two
+variants each wording is asked once a round. The rotation is fixed, not random, so every
+round asks the same mix and the answer count, and the cost, don't change. Rows record the
+wording asked (`query`) and its index (`phrasing`); scores aggregate by `query_id`. For a
+browser engine, ask the wording that `ingest --run` will record. Kaza (DMX, 2026-11-25).
+
+Keep queries and their variants fixed between rounds; a changed query, or a changed set of
+variants, is a new series. To drop one, don't delete
+it: add `"retired": "<date>"` (and a `why_retired`). It stops being asked and leaves both sides
+of every comparison, so a segment's rate doesn't jump because its contents changed. Retire a
+query nobody would ask ("vehicle inverter manufacturers in Minnesota" flattered the mention
+rate and measured nothing). Brand patterns must exclude collisions (DMX vs the DMX512 lighting
+protocol).
+
+**A brand's former names are the brand, not a competitor.** If the client bought a product
+line or renamed, give `brand` a `former` block (`name`, `patterns`, `domains`, `why`). The
+report then counts *Former name*, *Either* (the brand by any name) and *Old site* apart, and
+share of voice includes it. The first DMX baseline (2026-11-25) scored "Magnum/Sensata" as a
+competitor: DMX bought those lines in 2025, so engines recommending Magnum in 36% of buyer
+answers were recommending DMX's products, while the DMX mention rate read 2–3%. That gap is
+the finding, not a rounding error: the products' reputation carried over and the new name
+didn't, and the engines still cite the old domain. Before scoring a round, check every
+competitor against the client's history (acquisitions, renames, distributors). After changing
+patterns, `run.py rescore` re-scores every saved round, so they still compare.
+
+When answers cite the former domain, file the move with the search indexes the engines
+search: Google Search Console's **Change of address** (both domains verified as Domain
+properties by DNS TXT, from any account of ours, no client login needed), and in Bing import
+both from Search Console and submit the new site's sitemap. **Bing has no Site Move any more:**
+it went from the console in 2024, and the API's `SubmitSiteMove` / `GetSiteMoves` now 404
+like a made-up method (checked 2026-11-25). There, the path-for-path 301s are the move. Bing
+matters as much as Google: ChatGPT and Copilot search through it.
+
+**A new API account starts on its lowest rate limit.** A full round at 6 workers hit
+Perplexity's 429s on about 1 answer in 12 even with backoff. Finish it with
+`run --engines <e> --redo-errors --workers 1`, which re-asks only today's failed answers
+and replaces them.
 
 ## A round
 
@@ -134,6 +181,15 @@ the answer text, then `run.py ingest --engine copilot --query-id t01 --run 1 --t
 Every site or off-site change goes in `docs/seo/ai-visibility/changelog.md` with its date.
 Effects lag one to four weeks (re-crawl); without the log no movement can be attributed.
 
+**Per-page citations** — which of the site's pages the answers cite, against last round:
+
+```
+python3 vendor/augustash/claude-config/templates/ai-visibility/run.py pages --dir docs/seo/ai-visibility [--path /catalog/]
+```
+
+Counts answers citing each page once, over engines present in both rounds (a new engine
+otherwise reads as growth). This is the outcome a content edit is judged on.
+
 ## Reading the report
 
 Per segment and engine: **mention rate** (headline), **site cited**, **share of voice** (brand ÷
@@ -142,9 +198,54 @@ top cited domains. Δ is bolded only past two standard errors; at ~240 answers a
 ~6 points is noise. Act on a bolded move or a three-week trend, never one round.
 
 Measure weekly; change at whatever pace the work allows — weekly changes blur attribution.
+**Don't let the measuring lapse.** A change shipped with no round after it can't be graded,
+and the next round can't separate it from whatever shipped later.
+
+## Visits: the outcome the mentions are for
+
+Mentions and citations are inputs; buyers arriving from an answer are the outcome. **Counting
+by referrer misses most of them.** AI apps usually send no referrer, so the visit lands in
+"direct". The arrival page is usually served from the edge cache, so the origin log never
+sees it. On atrix (2026-11-25), referrer-only counting showed **14** ChatGPT visits in two
+months. The real figure was **454 distinct visitors**, onto specific product pages.
+
+What does show up:
+
+- **`utm_source=chatgpt.com`**, which ChatGPT adds to the links it gives. Also seen:
+  `utm_source=openai` and `utm_source=perplexity`. An engine that doesn't tag its links stays
+  invisible; this count is a floor.
+- **In GA4** (client-side, so the cache doesn't matter): Acquisition → Session source. Start
+  here when the site runs it; visitors who decline consent or block trackers drop out.
+- **In the origin log**, only through the background calls the cached page makes afterwards
+  (`wc-ajax` fragments and similar), which carry the arrival URL as referrer. Grep the whole
+  line for the UTM, take the client IP from X-Forwarded-For (see
+  [log-audit](../log-audit/SKILL.md)), exclude `ChatGPT-User`/`OAI-SearchBot`, and count
+  distinct IP per landing path. A grep on the request URL alone returns zero.
+- **Cloudflare Web Analytics** (free, cookieless, injected at the edge): a cross-check on
+  GA4's consent gap.
+
+Report visitors per month and the top landing pages next to the mention rate. A landing page
+an answer sends buyers to is one to keep crawlable and accurate first.
+
+**An engine with reach but no visits isn't worth a crawl budget.** Meta AI sent atrix zero
+visits in two months, while Meta's `meta-webindexer` made ~2,000 requests a day into cart
+links that robots.txt disallows. It was blocked at Cloudflare by ASN, keeping
+`facebookexternalhit` share previews. Meta AI isn't in the engine table for the same reason.
+
+## Changing the copy
+
+When the levers above are in place and a page is crawled but not chosen, the copy is the
+problem: hand it to [content-seo-review](../content-seo-review/SKILL.md). That skill writes
+its edits into this skill's `changelog.md` and `watch.json` and is judged by `run.py pages`,
+so both skills share one log and one measure.
 
 ## Corrections log
 
+- 2026-11-25 (atrix): counted AI visits by referrer and reported ChatGPT at 14 in two months.
+  Its links carry `utm_source=chatgpt.com` and the arrival pages are edge-cached; counted by
+  the UTM in background-call referrers it was 454 visitors. See *Visits*.
+- 2026-11-23 (DMX): no round ran for four weeks after the 10-28/29 changes shipped, so none of
+  them could be graded until the catch-up round. Weekly means weekly.
 - 2026-10-28 (DMX): treated `ocrmypdf --skip-text` exiting clean as "already searchable"; four
   manuals had vector-outline body text and gained 8–13× extractable text under `--redo-ocr`.
 - 2026-10-29 (DMX): read AI Crawl Control's "Unsuccessful" share (Bingbot ~40%) as possible

@@ -18,7 +18,7 @@
   markup, so a record with none of it ships no Save button. Nothing here loads from
   the network: keep it that way (skill §8, integrity check).
 
-  POM+ clients take pom-plus-bar.html, AshenRayne clients health-bar.html (skill §7,
+  POM+ clients take pom-plus-bar.html, clients of a studio without plans health-bar.html (skill §7,
   Components); each partial's header says where its three blocks go. The script
   below speaks to them through four document events: record:change, record:save,
   record:snapshot and record:reveal. A record without a bar ignores them.
@@ -198,11 +198,11 @@ h3.subh{margin:0 0 14px;font-size:19px;line-height:1.3;color:var(--deep)}
 .choices{display:flex;gap:10px;flex-wrap:wrap}
 /* The plain yes/no: a check and an X after the sentence. */
 .yn{display:inline-flex;gap:6px;vertical-align:middle;margin-left:8px}
-.yn .choice{width:32px;height:32px;padding:0;display:inline-grid;place-items:center;border-radius:50%}
-.yn .choice svg{width:16px;height:16px}
-.yn .choice.no{border-color:var(--urgent);color:var(--urgent)}
-.yn .choice.no[aria-pressed="true"]{background:var(--urgent);color:#fff}
-.yn.decision{padding:0;margin:0;background:none;box-shadow:none}
+.yn .choice{width:32px;height:32px;padding:0;display:inline-grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;opacity:.35}
+.yn .choice svg{width:18px;height:18px}
+.yn .choice:hover{opacity:.6}
+.yn .choice[aria-pressed="true"]{opacity:1;background:none;color:inherit}
+.yn.decision,.yn.decision[data-answer],.yn.decision.missing{padding:0;margin:0;background:none;box-shadow:none}
 .decision.missing{box-shadow:inset 0 0 0 2px var(--urgent);background:color-mix(in srgb,var(--urgent) 8%,#fff)}
 .decision .need{display:block;margin-bottom:10px;color:var(--urgent);font-weight:700}
 
@@ -346,7 +346,7 @@ dialog.note button{padding:8px 20px;border:0;border-radius:999px;background:var(
            use .next-group + h3.subh when work falls under named headings. -->
       <div class="items">
         <!-- A Work row makes the item approvable. Price from memory/pricing/hourly-rate.json;
-             AshenRayne docs state the price alone. -->
+             or the price alone where the studio prices that way. -->
         <div class="panel" id="next-example">
           <h3>An item of work we'd do</h3>
           <p>What it fixes for the client, in their terms.</p>
@@ -434,9 +434,8 @@ dialog.note button{padding:8px 20px;border:0;border-radius:999px;background:var(
   <p>When you've finished, press <strong>Save</strong> in the bar at the top, then email the saved document back.</p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<!-- Studio mark: August Ash below (templates/brand/august-ash-mark.svg). For Ashen Rayne
-     see memory/preferences/doc-studio-mark.md. -->
-<footer class="mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46.49 32.98" role="img" aria-label="August Ash"><path fill="#1898c1" d="M0,33H16.84a6.57,6.57,0,0,1,6.4-5.11V0Z"/><path fill="#36b8e3" d="M46.49,33H29.65a6.57,6.57,0,0,0-6.4-5.11V0Z"/></svg></footer>
+<!-- Studio mark: inline the studio's mark here, as-is (memory/preferences/doc-studio-mark.md). -->
+<footer class="mark"><!-- studio mark SVG --></footer>
 <script>
 /* Sections and nav: one section open at a time, the first (or the #hash) on load.
    The markup ships open so the doc reads in full without script. */
@@ -632,19 +631,21 @@ dialog.note button{padding:8px 20px;border:0;border-radius:999px;background:var(
     // from its own button's click (the file picker needs a click to open).
     if(document.dispatchEvent(new CustomEvent('record:save',{cancelable:true,detail:{write:write}})))write();
   });
+  // The browser's save dialog where there is one (Chrome, Edge), a downloaded copy elsewhere.
   function write(){
     var blob=new Blob([snapshot()],{type:'text/html'});
     function done(){saved=state();refresh();}
-    function download(){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},0);done();}
+    function download(){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},0);done();}
     if(window.showSaveFilePicker){
       window.showSaveFilePicker({suggestedName:name,types:[{description:'Web page',accept:{'text/html':['.html']}}]})
-        .then(function(h){return h.createWritable()})
-        .then(function(w){return w.write(blob).then(function(){return w.close()})})
+        .then(function(h){return h.createWritable()}).then(function(w){return w.write(blob).then(function(){return w.close()})})
         .then(done).catch(function(e){if(e&&e.name!=='AbortError')download();});
     } else download();
   }
   window.addEventListener('beforeunload',function(e){if(state()!==saved){e.preventDefault();e.returnValue='';}});
 })();
+  // A bar partial's script goes here, inside this block, never in a <script> of its own.
 </script>
 </body>
 </html>

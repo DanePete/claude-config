@@ -3,7 +3,7 @@ each letter optionally trimmed to the band between baseline and cap height (for 
 with letters redrawn or added to where the owner corrects them (EDITS). Writes a JS file the lab page loads, so the
 wordmark renders the same anywhere, font installed or not.
 
-This copy is the Ashen Rayne one (November 2026), kept as a worked example: change FONTS (name, file, trim), the
+This copy is from a real brand (November 2026), kept as a worked example: change FONTS (name, file, trim), the
 words in word() calls, EDITS and the output path for a new brand. Needs fontTools and skia-pathops."""
 import json, os
 import pathops

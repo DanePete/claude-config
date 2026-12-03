@@ -18,12 +18,18 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before building a cron, queue, cleanup or expiry mechanism; and before reporting a setting as unconfigured
 - **Memory structure** — `vendor/augustash/claude-config/memory/preferences/memory-structure.md`  
   topic/specific.md layout and organization rules
+- **Skills and tooling stay studio-agnostic** — `vendor/augustash/claude-config/memory/preferences/studio-agnostic-tooling.md`  
+  before naming either studio in a skill or template, or writing a step that differs by studio
+- **What differs by studio** — `vendor/augustash/claude-config/memory/preferences/studio-differences.md`  
+  a step depends on which studio the project is: plans, pricing, record bar, trackers, doc hosting
 - **Reference scripts, don't embed** — `vendor/augustash/claude-config/memory/preferences/reference-scripts-not-embeds.md`  
   scripts live in templates/ and are linked by path, never pasted into a note
 - **DDEV workflow** — `vendor/augustash/claude-config/memory/preferences/ddev-workflow.md`  
   always use ddev for CLI commands
 - **ddev Mutagen sync lag** — `vendor/augustash/claude-config/memory/preferences/ddev-mutagen-sync-lag.md`  
   a file written inside the container reads stale on the host, so the command looks like it failed
+- **Turn Mutagen off when you start on a site** — `vendor/augustash/claude-config/memory/preferences/ddev-mutagen-off.md`  
+  starting work on any ddev site; also a container pegged by a sync agent, or Mutagen on despite the global setting
 - **Memory audit process** — `vendor/augustash/claude-config/memory/preferences/memory-audit.md`  
   audit triggers and the `last_audit` daily floor
 - **Leave stopwords out of method names** — `vendor/augustash/claude-config/memory/preferences/method-naming.md`  
@@ -57,9 +63,9 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Load the design skill when the work has to match something** — `vendor/augustash/claude-config/memory/preferences/use-design-skill.md`  
   when design judgment is left; skip it for prescriptive handed-over values
 - **Deliverables are HTML files, not Claude artifacts** — `vendor/augustash/claude-config/memory/preferences/deliverables-as-html-files.md`  
-  before publishing a report, audit, findings page or mockup, or deciding where a client doc is stored
+  before publishing a report, audit, findings page or mockup, deciding where a client doc is stored, or a docs connector says to start a doc
 - **Sign generated docs with the studio mark** — `vendor/augustash/claude-config/memory/preferences/doc-studio-mark.md`  
-  finishing any client or team doc; which mark (AAI A or Ashen Rayne shield) and where the files live
+  finishing any client or team doc; which mark (AAI A or the Ashen Rayne imagined credit) and where the files live
 - **Scratch context** — `vendor/augustash/claude-config/memory/preferences/scratch-context.md`  
   ~/.claude/scratch/ for temporary cross-project context
 - **Reset context before new functionality** — `vendor/augustash/claude-config/memory/preferences/reset-context-before-new-work.md`  
@@ -74,6 +80,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before committing or pushing anything; Claude commits in every zone, it's *pushing* that differs
 - **Confirm before live terminus** — `vendor/augustash/claude-config/memory/preferences/confirm-before-live-terminus.md`  
   always confirm before terminus against `.live`/`.test`
+- **What goes live is already tested** — `vendor/augustash/claude-config/memory/preferences/test-before-live.md`  
+  before applying anything to production, or calling a pre-change backup or snapshot a rollback or fallback
 - **Don't narrate the deploy** — `vendor/augustash/claude-config/memory/preferences/dont-narrate-the-deploy.md`  
   before listing post-push updb/cim steps; the payload is useful, the procedure isn't
 - **Local config in settings.local.php** — `vendor/augustash/claude-config/memory/preferences/local-config-in-settings-local.md`  
@@ -98,7 +106,7 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Quote the tooling, not the minutes** — `vendor/augustash/claude-config/memory/pricing/quote-the-tooling.md`  
   before putting hours on a Work row, especially when our module or harness makes the fix quick
 
-## August Ash standards
+## Standards
 
 - **How standards work** — `vendor/augustash/claude-config/memory/standards/how-they-work.md`  
   every update round, before writing a standard, or when a dev wants to override one
@@ -176,6 +184,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   keeping a warm store from being wiped by a full cache flush
 - **Edge TTL apart from the browser TTL** — `vendor/augustash/claude-config/memory/drupal/edge-ttl-vs-tag-purge.md`  
   giving one page a shorter edge TTL, or the edge a longer one than browsers; and why TTL beats tag-purge
+- **A Pantheon listing never purges on a list change** — `vendor/augustash/claude-config/memory/drupal/pantheon-list-tags-never-purge.md`  
+  a listing or list-built JSON stays stale at the edge for hours after content edits, while visible items do update
 - **A Solr core keeps documents under an old site hash** — `vendor/augustash/claude-config/memory/drupal/solr-stale-site-hash.md`  
   a Search API view returns far more results than the site has content, while status says 100% and clear + reindex change nothing
 - **Solr rejects every document with "inconsistent index options"** — `vendor/augustash/claude-config/memory/drupal/solr-inconsistent-index-options.md`  
@@ -322,6 +332,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
 
 - **AshenRayne sites** — `vendor/augustash/claude-config/memory/ashenrayne/sites.md`  
   at the start of a round on an AshenRayne site; which sites they are and the few things that differ from August Ash
+- **AshenRayne hosts its docs** — `vendor/augustash/claude-config/memory/ashenrayne/doc-hosting.md`  
+  sending a client doc on an AshenRayne Drupal site; the ar_docs commands
 
 ## Augustash internal modules
 
@@ -378,7 +390,7 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Pantheon Secrets** — `vendor/augustash/claude-config/memory/augustash/pantheon-secrets.md`  
   terminus secrets vs the legacy secrets.json; also when a per-env set errors that the secret does not exist, or a PEM value refuses to set
 - **ddev-drupal Pantheon site var** — `vendor/augustash/claude-config/memory/augustash/ddev-drupal-pantheon-site-var.md`  
-  three generations of site/env var names in `.ddev/config.yaml`; grep all forms
+  three generations of site/env var names in `.ddev/config.yaml`; also a dev who keeps restoring the old names for `ddev pull pantheon`
 - **ddev exec expands your variables before bash sees them** — `vendor/augustash/claude-config/memory/augustash/ddev-exec-var-expansion.md`  
   a `bash -c` dies on "X: unbound variable" one line after you set X, or a script you just wrote 127s as not found
 - **ddev gulp's ddev/ddevWatch tasks die on an opaque JSON error** — `vendor/augustash/claude-config/memory/augustash/ddev-gulp-in-container.md`  
@@ -413,6 +425,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   after upgrading EBizCharge from 5.x; also customers can't type a card, can't untick Save Card, or checkout looks faded
 - **WooCommerce purchase gate seams** — `vendor/augustash/claude-config/memory/wordpress/woocommerce-purchase-gate-seams.md`  
   forcing login before purchase takes four hooks, only one of them a real rule
+- **WooCommerce Back button re-adds to cart** — `vendor/augustash/claude-config/memory/wordpress/woocommerce-add-to-cart-resubmit.md`  
+  a customer's cart quantity doubles or a removed item returns "on its own"; reads as caching, isn't
 - **LearnDash closed-course button URL** — `vendor/augustash/claude-config/memory/wordpress/learndash-closed-course-button-url.md`  
   a closed course's buy button points at live from every other environment
 - **WP security-header CSP silently breaks analytics** — `vendor/augustash/claude-config/memory/wordpress/rsssl-csp-enforce-analytics.md`  
@@ -425,8 +439,6 @@ These files are authoritative and kept current by the team. Prefer conventions h
   WP-CLI commands exit 0 printing nothing, or eval-file silently does nothing; check before any destructive run
 - **Object Cache Pro survives a database clone** — `vendor/augustash/claude-config/memory/wordpress/object-cache-survives-db-clone.md`  
   wp-admin and get_option() show pre-clone settings, and the site behaves that way too; also before guarding a destructive script on an option
-- **AIOSEO nulls its Head object in AJAX and cron** — `vendor/augustash/claude-config/memory/wordpress/aioseo-rest-head-null-ajax-cron.md`  
-  WooCommerce product webhooks fail and it reads as a broken scheduler; the queue looks healthy while events silently stop
 - **A plugin calling the site on itself holds PHP workers** — `vendor/augustash/claude-config/memory/wordpress/background-loopback-holds-workers.md`  
   max_children clumps while staff edit; slow log parked in wp_remote_post; SearchWP indexing on a small Pantheon plan
 - **WordPress robots.txt on Pantheon** — `vendor/augustash/claude-config/memory/wordpress/robots-txt-on-pantheon.md`  
