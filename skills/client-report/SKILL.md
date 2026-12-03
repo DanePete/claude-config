@@ -1554,11 +1554,12 @@ respected, and a print stylesheet that flips dark bands to white.
   chat is not a handover: the reviewer would only have to open it themselves (Kaza, wac
   2026-12-03: *"We make the doc, when ready for review its opened in the users default
   browser."*). This is the one `open`; the next rule covers every later revision.
-- **After that first `open`, the reviewer refreshes; never `open` again.** `open` makes a
+- **After that first `open`, reload the reviewer's tab; never `open` again.** `open` makes a
   new tab on every call, and after a dozen notes the reviewer is hunting through duplicates
-  (Kaza, su 2026-09-27). After each later edit, say it's ready to refresh (⌘R). Claude can't
-  reload the reviewer's tab: driving their browser needs Marionette, which the sites they work
-  in block, so that mode was retired (2026-12-03). Take your own screenshots on the headless
+  (Kaza, su 2026-09-27). After each later edit, reload it through
+  [firefox-bridge](../firefox-bridge/SKILL.md): `list_tabs`, find the doc's `file://` tab,
+  then `reload`. If the bridge isn't connected, say the doc is ready to refresh (⌘R) rather
+  than opening it again. Take your own screenshots on the headless
   [firefox-solo](../firefox-solo/SKILL.md) server, never in their browser. If it won't
   start, headless Chrome (`--headless=new --screenshot`) works. It won't render narrower than
   about 500px, though, so a `--window-size=390,…` shot shows content cut off on the right
