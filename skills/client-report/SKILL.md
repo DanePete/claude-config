@@ -1543,19 +1543,15 @@ respected, and a print stylesheet that flips dark bands to white.
   chat is not a handover: the reviewer would only have to open it themselves (Kaza, wac
   2026-12-03: *"We make the doc, when ready for review its opened in the users default
   browser."*). This is the one `open`; the next rule covers every later revision.
-- **Reload the tab the reviewer already has; never `open` again.** `open` makes a new
-  tab on every call, and after a dozen notes the reviewer is hunting through duplicates
-  (Kaza, su 2026-09-27). `open` once for the first look. After that, reload that same tab
-  through the [firefox-devtools](../firefox-devtools/SKILL.md) server: `list_pages`
-  once, keep the doc tab's `pageId`, then `navigate_page { pageId, url }` after each
-  edit. Bump a query string each time (`?v=3`): a navigation that changes only the
-  `#anchor`, or repeats the same URL, scrolls without reloading, and you end up
-  reviewing the old version. If Firefox wasn't started through `firefox-claude`, ask the reviewer to relaunch
-  it rather than falling back to `open`. Take your own screenshots on the headless
-  `firefox-solo` server, not in their browser. If it won't start, headless Chrome
-  (`--headless=new --screenshot`) works. It won't render narrower than about 500px,
-  though, so a `--window-size=390,…` shot shows content cut off on the right that
-  isn't really there. To see a true phone width, load the doc in a
+- **After that first `open`, the reviewer refreshes; never `open` again.** `open` makes a
+  new tab on every call, and after a dozen notes the reviewer is hunting through duplicates
+  (Kaza, su 2026-09-27). After each later edit, say it's ready to refresh (⌘R). Claude can't
+  reload the reviewer's tab: driving their browser needs Marionette, which the sites they work
+  in block, so that mode was retired (2026-12-03). Take your own screenshots on the headless
+  [firefox-solo](../firefox-solo/SKILL.md) server, never in their browser. If it won't
+  start, headless Chrome (`--headless=new --screenshot`) works. It won't render narrower than
+  about 500px, though, so a `--window-size=390,…` shot shows content cut off on the right
+  that isn't really there. To see a true phone width, load the doc in a
   `<iframe style="width:375px">` inside a wrapper page, and pass
   `--allow-file-access-from-files` (metro, 2026-09-28).
 - **Verify the HTML after every structural edit** — print the result, don't assume.

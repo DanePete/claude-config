@@ -367,7 +367,7 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [content-migration-to-components](skills/content-migration-to-components/SKILL.md) — building a page out of migrated content: what shape it is, reuse/extend/build-new, and verifying the result
 - [content-seo-review](skills/content-seo-review/SKILL.md) — a page's copy has to be found: headings that match their sections, sections that quote alone, the searcher's words; judged by ai-visibility's per-page citations
 - [drupal-11-upgrade](skills/drupal-11-upgrade/SKILL.md) — running a D10→D11 upgrade on Pantheon, built around the failures that report success
-- [firefox-devtools](skills/firefox-devtools/SKILL.md) — driving a real Firefox from Claude: console, network, DOM, logpoints and profiling on a running site, for Firefox-specific bugs or devs who prefer its DevTools to Chrome's
+- [firefox-solo](skills/firefox-solo/SKILL.md) — Claude's own browser checks in a headless Firefox: screenshots, layout, console, network, a scripted flow or a phone width; never the dev's browser
 - [log-audit](skills/log-audit/SKILL.md) — auditing site traffic: an integration broke, a client reports errors from a system you can't see, or a dev drops a log export for a health-and-security sweep; also sizing a facet-crawler challenge threshold
 - [memory-management](skills/memory-management/SKILL.md) — writing, curating, or auditing a memory: qualification, tier, index-entry form, and the commit steps
 - [pom-plus](skills/pom-plus/SKILL.md) — an update round for a POM+ client: the per-round log, performance, bot and search passes, and the quarterly accessibility scan

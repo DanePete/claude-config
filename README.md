@@ -68,61 +68,35 @@ read directly.
 - **content-audit** — Decide what a legacy CMS's content is actually worth migrating: keep/move/consolidate/eliminate per node, find pages that say the same thing in different words, restructure the survivors into the new IA.
 - **content-migration-to-components** — Turn the content that survived into a component tree: work out what shape it really is, choose reuse/extend/build-new, re-type legacy markup as data, verify the built page.
 - **drupal-11-upgrade** — A D10 → D11 upgrade on Pantheon, from composer constraints to multidev verification. Built around the platform gates and the failure modes that report success.
-- **firefox-devtools** — Drive a real Firefox from Claude: console, network, DOM, screenshots, logpoints and profiling on a running site. Needs one-time setup — see below.
+- **firefox-solo** — Claude's own browser checks in a headless Firefox with its own profile: screenshots, layout, console, network, scripted flows, phone widths. Needs one-time setup — see below.
 - **log-audit** — Establish what actually happened on the wire, through nginx/php-fpm/New Relic logs. Incident-driven (an integration broke, you need a third party's egress IP, you must pin a change to a deploy) or as a recurring health-and-security sweep.
 - **memory-management** — Writing, curating or auditing a memory: whether it qualifies, which tier, whether it's really a skill, how to word the index entry, and the commit/push steps that finish the write.
 - **site-update** — A routine dependency round on a Drupal or WordPress site, starting at the Pantheon upstream that no package manager will bring you. Owns patch triage for every Drupal skill.
 
 ## Firefox automation
 
-Claude can drive a real Firefox — reading the console and network of a page, inspecting the DOM,
-screenshotting, profiling, setting logpoints without editing source. It attaches to **your own
-running Firefox Developer Edition**, not a throwaway instance, so you can open DevTools on the
-very tab being discussed.
+Claude drives a **headless Firefox of its own** (`firefox-solo`): its own profile and tabs,
+nothing shared with your browser. It screenshots, measures layout, reads the console and
+network, runs scripts and emulates phone widths, and it's fast.
 
-Three one-time steps.
+It never drives your own Firefox. That mode needed Marionette, which sets
+`navigator.webdriver`, and the live sites we work in block a browser that reports it.
 
-**1. Install the launcher.** Firefox only enables its remote agent at process start, so it has to
-be started with the right flags:
-
-```bash
-mkdir -p ~/.local/bin
-cp vendor/augustash/claude-config/templates/firefox-claude ~/.local/bin/firefox-claude
-chmod +x ~/.local/bin/firefox-claude
-```
-
-Make sure `~/.local/bin` is on your `PATH`. Requires Firefox Developer Edition.
-
-**2. Register the MCP server** (once per machine — `--scope user` covers every project):
+One-time setup, once per machine (`--scope user` covers every project):
 
 ```bash
-claude mcp add firefox-devtools --scope user -- \
-  npx -y @mozilla/firefox-devtools-mcp@latest \
-  --toolPreset developer --connectExisting --marionettePort 2828
+vendor/augustash/claude-config/templates/firefox-mcp-patch/install.sh
+claude mcp add firefox-solo --scope user -- ~/.local/share/firefox-devtools-mcp-patched/firefox-solo.sh
 ```
 
-`--connectExisting` is what makes it attach to your session rather than launching its own.
-
-**3. Adopt the skill** in the project, so Claude knows the workflow and its traps:
+Then adopt the skill in the project:
 
 ```bash
-cp -R vendor/augustash/claude-config/skills/firefox-devtools .claude/skills/
+cp -R vendor/augustash/claude-config/skills/firefox-solo .claude/skills/
 ```
 
-Then start the browser with `firefox-claude` instead of clicking the dock icon, and ask Claude to
-look at a page.
-
-**The one gotcha that will bite you:** if Firefox is already running when you call `firefox-claude`,
-the launcher refuses rather than silently focusing a browser with the agent off. Quit Firefox
-completely (Cmd-Q, not just closing windows) and re-run. A DevEd started normally cannot be
-upgraded to a remote-agent one by relaunching. Attach failures are nearly always this.
-
-Two things worth knowing, since it's your real profile:
-
-- Claude sees your actual tabs, cookies and logged-in sessions. It's told not to navigate or close
-  a tab it didn't open, but prefer opening a new one for anything consequential.
-- It is not a test runner. Drupal JS tests are Nightwatch/Playwright on Chrome, and Firefox will
-  not reproduce their failures.
+It is not a test runner. Drupal JS tests are Nightwatch/Playwright on Chrome, and Firefox will
+not reproduce their failures.
 
 ## Memory organization
 
