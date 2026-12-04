@@ -126,6 +126,10 @@ The team's actions are the trusted signal; readers' words are only the subject.
   healthy. Keep the job in an option; each hourly run proposes, or starts test cases for ~40s
   and saves progress; the last slice keeps or rolls back. Record seconds per slice. A run log
   with no new entries since reviews arrived means a dead handler, not a quiet night.
+  Platform cron fires only on live: on dev or a multidev the job never advances, so drive
+  slices there with `terminus wp <env> -- cron event run --due-now`. A detached `setsid`
+  child survives a terminus run (455s seen) but is unproven under live's cron runner, so
+  don't trade the slices for one without testing it there.
 - Hard rules (sources only, the release gate) stay in code; notes can't loosen them.
 
 ## 7. Placement
