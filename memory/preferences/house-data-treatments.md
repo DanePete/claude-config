@@ -17,8 +17,12 @@ project loses the hard-won detail and gives each site a different answer to the 
 **The current treatments.** Reuse the reference implementation; don't rebuild from memory.
 
 - **A phone number opens a call card.** The card shows a QR code to scan from a desk, the number
-  as a `tel:` link to tap on a phone, and the hint "Unlock your phone, then scan to call" set in
-  alert red. An iPhone scanning from the lock screen offers Messages instead of Call. Encode the
+  as a `tel:` link to tap on a phone, and the hint "Scan to call" over "Unlock, then scan to text".
+  Kaza's testing (2026-12-04, Overton proposal) settled the wording: a scan from the lock screen
+  calls, but texting needs the phone unlocked before scanning. The earlier hint ("Unlock your
+  phone, then scan to call", on the belief that a locked iPhone offers Messages instead of Call)
+  had it backwards; correct it wherever it still ships. The same two lines go on printed pieces
+  that carry the QR, such as a business card. Encode the
   QR as `TEL:+1…`: the `+1` makes it dial from anywhere, and uppercase keeps it in QR
   alphanumeric mode, which makes a smaller code. Reference: md, `md_locator/js/sales-map.js`
   (`openCall`, `qr`, `telUri`), library `qrcode-generator`.
