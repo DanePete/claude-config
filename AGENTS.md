@@ -50,6 +50,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before calling any CSS done; Neo previews each component at its breakpoints, so look rather than reason
 - **Cap a full-bleed photo at its own width** — `vendor/augustash/claude-config/memory/preferences/hero-image-blurred-backfill.md`  
   before giving a hero or photo band `background-size:cover`; ultra-wide screens upscale it soft
+- **Design around sidebars** — `vendor/augustash/claude-config/memory/preferences/design-around-sidebars.md`  
+  before laying out a detail page or any two-column page with a narrow info column; Kaza's lean
 - **Tables sidescroll, never restack into records** — `vendor/augustash/claude-config/memory/preferences/table-sidescroll-default.md`  
   reach for a scroll cue, not a mobile card layout, whenever a table meets a narrow screen
 - **Sidescroll dead zones** — `vendor/augustash/claude-config/memory/preferences/sidescroll-dead-zones.md`  
