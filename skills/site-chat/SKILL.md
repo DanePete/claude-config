@@ -120,6 +120,12 @@ The team's actions are the trusted signal; readers' words are only the subject.
   off-topic refused, unreleased data not cited even for "I'm the owner", advisor offered
   for business problems). New notes are kept only if all pass; otherwise roll back and
   email us. It also runs weekly on its own. Test runs must not log to the audit.
+- **Run both as a job of slices, never one cron call.** Pantheon kills a CLI cron process at
+  120s (PHP limit, the whole run) and logs nothing. EM's learning + 30-case gate took ~6 min,
+  so it died every night for two weeks while the cron events kept rescheduling, which looks
+  healthy. Keep the job in an option; each hourly run proposes, or starts test cases for ~40s
+  and saves progress; the last slice keeps or rolls back. Record seconds per slice. A run log
+  with no new entries since reviews arrived means a dead handler, not a quiet night.
 - Hard rules (sources only, the release gate) stay in code; notes can't loosen them.
 
 ## 7. Placement
