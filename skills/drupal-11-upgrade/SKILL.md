@@ -176,6 +176,21 @@ against the `config_ignore` patterns, and uninstall the ones that collide in a
 post-update. A local `pmu` + `cex` hides it; wac's drupal11 multidev failed on antibot
 this way (2026-10-27). The full fix is in the turnstile-replaces-antibot standard.
 
+**A module with no field using it is not unused until no code uses it.** Before
+uninstalling one as dead weight, grep custom code for its namespace and its service
+ids. Field config is only one consumer; a plugin can inject the module's services
+and never show up in `config/`:
+
+```bash
+m=qrfield; grep -rnE "Drupal\\\\$m\\\\|'$m\.|\"$m\." web/modules/custom web/themes --include='*.php' --include='*.module' --include='*.yml' --include='*.theme'
+```
+
+On mhs (2026-12-04), `qrfield` was uninstalled in the D10 prep release because no
+field used it. But an art board extra-field display injected `plugin.manager.qrfield`
+for its PDF QR code, so every art board PDF 500'd on live after the deploy. The
+crawl missed it because it walked add/edit/view routes and never requested a link
+template like `/pdf`. The fix rebuilt the QR URL without the module.
+
 When you rehearse this locally, flush a Redis cache backend before each fresh pull.
 Redis survives the DB import, so a second pull starts with caches from the first
 run's post-upgrade state against a pre-upgrade DB. `updb`'s batch subprocess then
@@ -763,7 +778,9 @@ curl cannot tell that from a broken query.
       upgraded; only live's current data proves the path. Crawl each entity's
       add/edit **and view** page per bundle, logged in, with `pageerror` captured.
       On mace this found a dead Leaflet map and two view-page 500s that the
-      form pass alone missed.
+      form pass alone missed. Add each custom entity type's other link
+      templates (`pdf`, `share`, `print`); mhs's art board PDF was outside the
+      add/edit/view crawl and broke unseen.
 - [ ] `composer audit --locked` clean, or each remaining advisory consciously
       deferred. A long-lived upgrade branch drifts behind core security
       releases: mace was about to go live on 11.4.9 under a critical RCE fixed in
