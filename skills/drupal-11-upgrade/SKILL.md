@@ -196,6 +196,17 @@ Redis survives the DB import, so a second pull starts with caches from the first
 run's post-upgrade state against a pre-upgrade DB. `updb`'s batch subprocess then
 dies with "Bootstrap failed", which looks like a bug in your fix.
 
+**A module let in by `composer-drupal-lenient` is unproven code.** The plugin and an
+info.yml patch only get past the version gate; they say nothing about whether the code
+works on D11. Scan it (`ddev drush upgrade_status:analyze <module>`, or grep for the
+removed APIs), then **exercise its feature**, not just a page that loads. On mhs
+(2026-12-04), `basic_watermark` was declared compatible on an info.yml patch alone. It
+called `GDToolkit::getResource()`, which D11 removed (use `getImage()`/`setImage()`).
+The effect logged a warning and the derivative was still written, minus the watermark,
+so pages looked fine while full-size client art went out unprotected. The crawl
+couldn't catch it because existing derivatives were already on disk. Generate a fresh
+derivative through the style (`ImageStyle::load(...)->createDerivative()`) and look at it.
+
 ### Scraping drupal.org for compatibility is not enough
 
 A `core_version_requirement` scrape of your **direct requires** is structurally
