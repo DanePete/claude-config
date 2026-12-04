@@ -375,4 +375,5 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [pom-plus](skills/pom-plus/SKILL.md) — an update round for a POM+ client: the per-round log, performance, bot and search passes, and the quarterly accessibility scan
 - [product-cutout](skills/product-cutout/SKILL.md) — cutting products out of their photos in batches (folders or a Dropbox of product folders) on macOS, and rebuilding bad edges from measured structure; also a cutout with a border, rim, missing part or bad edge
 - [site-chat](skills/site-chat/SKILL.md) — building or extending an AI chat that answers from a client's own pages and data and brings qualified readers to an advisor, live or as a lead
+- [site-forms](skills/site-forms/SKILL.md) — building or auditing a visitor-facing form, mock or live: fields, phone input, validation, confirmation, notification email, spam, what a submission stores
 - [site-update](skills/site-update/SKILL.md) — a dependency round on a site (Drupal or WordPress); owns patch triage, so also when a patch fails to apply or an edited one seems ignored; and after upgrading ddev
