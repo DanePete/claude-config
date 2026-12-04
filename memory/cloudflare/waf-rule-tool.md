@@ -17,6 +17,12 @@ lists   account IP lists + items
 Credentials go in `<site-dir>/cf.env` — a **gitignored dir in the site** (`.cloudflare/`),
 never in this package, which ships everywhere. `cf.env.example` has the full setup.
 
+**An account-wide token is the other mode, and a personal one.** Kaza holds a single token
+over every zone, at `~/.config/cloudflare/cf.env`, because it belongs to no one site. Then a
+domain stands in for the site dir (`cf-rules.sh mhslicensing.com show`) and the zone id is
+looked up by name; `cf-rules.sh account zones` lists the fleet. Nobody else has one, so a
+per-site token stays the default to ask a dev for.
+
 ## The token trap that costs an hour
 
 Cloudflare has two kinds of API token and they verify at **different endpoints**:

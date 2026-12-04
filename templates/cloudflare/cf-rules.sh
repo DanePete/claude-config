@@ -2,6 +2,7 @@
 #
 # Cloudflare WAF custom-rule puller / applier.
 #
+#   bash cf-rules.sh account zones            # every zone the account token sees
 #   bash cf-rules.sh <site-dir> show          # ordered table of the custom rules
 #   bash cf-rules.sh <site-dir> pull          # raw JSON -> <site-dir>/out/
 #   bash cf-rules.sh <site-dir> lists         # account IP lists + their items
@@ -28,20 +29,35 @@ API="https://api.cloudflare.com/client/v4"
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
 
-SITE_DIR="${1:-}"
+TARGET="${1:-}"
 CMD="${2:-show}"
-[ -n "$SITE_DIR" ] || die "usage: bash cf-rules.sh <site-dir> [show|events|pull|lists|backup|audit|apply <file>]"
-[ -d "$SITE_DIR" ] || die "no such dir: $SITE_DIR"
-[ -f "$SITE_DIR/cf.env" ] || die "no cf.env in $SITE_DIR (copy cf.env.example there and fill it in)"
+[ -n "$TARGET" ] || die "usage: bash cf-rules.sh <site-dir|domain|account> [show|events|pull|lists|backup|audit|zones|apply <file>]"
 
 command -v jq >/dev/null || die "jq is required"
 
-# shellcheck disable=SC1091
-set -a; . "$SITE_DIR/cf.env"; set +a
-[ -n "${CF_API_TOKEN:-}" ] || die "CF_API_TOKEN not set in $SITE_DIR/cf.env"
-[ -n "${CF_ZONE_ID:-}" ]   || die "CF_ZONE_ID not set in $SITE_DIR/cf.env"
+# Two ways to point at a zone:
+#   <site-dir>  a dir holding cf.env (per-site token, CF_ZONE_ID set there).
+#   <domain>    an account-wide token in $CF_ENV (default ~/.config/cloudflare/cf.env);
+#               the zone id is looked up by name, so one token covers every zone.
+#   account     the account token with no zone, for `zones`, `audit` and `lists`.
+# The account-wide token is a personal, high-trust credential (today, one dev holds one).
+# Everyone else uses the per-site form; both run the same commands.
+ZONE_NAME=""
+if [ -d "$TARGET" ]; then
+  ENV_FILE="$TARGET/cf.env"; OUT="$TARGET/out"
+else
+  ENV_FILE="${CF_ENV:-$HOME/.config/cloudflare/cf.env}"
+  [ "$TARGET" = account ] || ZONE_NAME="$TARGET"
+  OUT="$(dirname "$ENV_FILE")/out/${ZONE_NAME:-account}"
+fi
+[ -f "$ENV_FILE" ] || die "no $ENV_FILE (copy cf.env.example there and fill it in)"
 
-OUT="$SITE_DIR/out"; mkdir -p "$OUT"
+# shellcheck disable=SC1091
+set -a; . "$ENV_FILE"; set +a
+[ -n "${CF_API_TOKEN:-}" ] || die "CF_API_TOKEN not set in $ENV_FILE"
+[ -n "$ZONE_NAME" ] && CF_ZONE_ID=""   # an account env's CF_ZONE_ID must not override the domain asked for
+
+mkdir -p "$OUT"
 
 cf() { # cf <method> <path> [body]
   local method="$1" path="$2" body="${3:-}"
@@ -83,7 +99,16 @@ check() { # check <json> <what>
 # An account token checked against the user endpoint returns [1000] Invalid API Token even
 # though it works perfectly for every real call. Verifying against only one endpoint turns a
 # working setup into a wild goose chase — so try both before believing the token is bad.
+# An account token has one account; read its id rather than making it a setting.
+need_account() {
+  [ -n "${CF_ACCOUNT_ID:-}" ] && return 0
+  local r; r="$(cf GET /accounts)"
+  [ "$(echo "$r" | jq -r '.result | length' 2>/dev/null)" = 1 ] || return 0
+  CF_ACCOUNT_ID="$(echo "$r" | jq -r '.result[0].id')"
+}
+
 verify() {
+  need_account
   local r; r="$(cf GET /user/tokens/verify)"
   echo "$r" | jq -e '.success == true' >/dev/null 2>&1 && return 0
 
@@ -105,9 +130,19 @@ verify() {
   exit 1
 }
 
+# Resolve the zone on first use, so account-level commands need none.
+need_zone() {
+  [ -n "${CF_ZONE_ID:-}" ] && return 0
+  [ -n "$ZONE_NAME" ] || die "no zone: give a domain or a site dir with CF_ZONE_ID"
+  local r; r="$(cf GET "/zones?name=$ZONE_NAME")"; check "$r" "look up zone $ZONE_NAME"
+  CF_ZONE_ID="$(echo "$r" | jq -r '.result[0].id // empty')"
+  [ -n "$CF_ZONE_ID" ] || die "no zone named $ZONE_NAME visible to this token"
+}
+
 # The custom-rules ruleset is the entrypoint whose phase is http_request_firewall_custom.
 # Its id is stable per zone but must be discovered, not hardcoded.
 ruleset_id() {
+  need_zone
   local r; r="$(cf GET "/zones/$CF_ZONE_ID/rulesets")"
   check "$r" "list rulesets"
   local id
@@ -120,8 +155,20 @@ ruleset_id() {
 fetch_ruleset() { cf GET "/zones/$CF_ZONE_ID/rulesets/$(ruleset_id)"; }
 
 case "$CMD" in
+  zones)
+    verify
+    page=1
+    while :; do
+      r="$(cf GET "/zones?per_page=50&page=$page")"; check "$r" "list zones"
+      echo "$r" | jq -r '.result[] | "\(.name)\t\(.status)\t\(.plan.name)\t\(.id)"'
+      [ "$page" -ge "$(echo "$r" | jq -r '.result_info.total_pages')" ] && break
+      page=$((page + 1))
+    done
+    ;;
+
   show)
     verify
+    need_zone
     r="$(fetch_ruleset)"; check "$r" "get ruleset"
     echo "$r" | jq -r '
       .result.rules // []
@@ -139,6 +186,7 @@ case "$CMD" in
 
   pull)
     verify
+    need_zone
     rid="$(ruleset_id)"
     cf GET "/zones/$CF_ZONE_ID/rulesets"          > "$OUT/rulesets.json"
     cf GET "/zones/$CF_ZONE_ID/rulesets/$rid"     > "$OUT/custom-rules.json"
@@ -149,6 +197,7 @@ case "$CMD" in
 
   lists)
     verify
+    need_account
     [ -n "${CF_ACCOUNT_ID:-}" ] || die "CF_ACCOUNT_ID needed for lists (needs Account Rule Lists permission)"
     r="$(cf GET "/accounts/$CF_ACCOUNT_ID/rules/lists")"; check "$r" "get lists"
     echo "$r" | jq -r '.result[] | "\(.name)  (\(.kind), \(.num_items) items)  id=\(.id)"'
@@ -165,6 +214,7 @@ case "$CMD" in
     [ -n "$IP" ] || die "usage: bash cf-rules.sh <site-dir> events <client-ip> [YYYY-MM-DD]"
     DAY="${4:-$(date -u +%Y-%m-%d)}"; NEXT="$(next_day "$DAY")"
     verify
+    need_zone
 
     # Both datasets are capped at a 1-day window on non-Enterprise zones, hence one
     # day per call rather than a range. They answer different questions and you need
@@ -204,6 +254,7 @@ case "$CMD" in
 
   audit)
     verify
+    need_account
     [ -n "${CF_ACCOUNT_ID:-}" ] || die "CF_ACCOUNT_ID needed for audit (token also needs Account > Audit Logs > Read)"
     # Default window: the last 7 days. Both bounds accept anything Cloudflare parses as
     # RFC3339 — a bare date (2026-08-04) is treated as midnight UTC.
@@ -233,6 +284,7 @@ case "$CMD" in
 
   backup)
     verify
+    need_zone
     ts="$(date -u +%Y%m%dT%H%M%SZ)"
     fetch_ruleset > "$OUT/ruleset-$ts.json"
     printf 'backed up to %s/ruleset-%s.json\n' "$OUT" "$ts"
@@ -244,6 +296,7 @@ case "$CMD" in
     jq -e 'type == "array"' "$FILE" >/dev/null 2>&1 \
       || die "$FILE must be a JSON array of rule objects (the .result.rules array)"
     verify
+    need_zone   # in this shell: ruleset_id runs in a subshell and can't set it here
     rid="$(ruleset_id)"
 
     # Always snapshot before a write: the record of what the rules were. A reference,
