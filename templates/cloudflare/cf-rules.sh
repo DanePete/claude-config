@@ -103,8 +103,12 @@ check() { # check <json> <what>
 need_account() {
   [ -n "${CF_ACCOUNT_ID:-}" ] && return 0
   local r; r="$(cf GET /accounts)"
-  [ "$(echo "$r" | jq -r '.result | length' 2>/dev/null)" = 1 ] || return 0
-  CF_ACCOUNT_ID="$(echo "$r" | jq -r '.result[0].id')"
+  if [ "$(echo "$r" | jq -r '.result | length' 2>/dev/null)" = 1 ]; then
+    CF_ACCOUNT_ID="$(echo "$r" | jq -r '.result[0].id')"; return 0
+  fi
+  # A token without account-read lists no accounts, but every zone names its own.
+  r="$(cf GET "/zones?per_page=1")"
+  CF_ACCOUNT_ID="$(echo "$r" | jq -r '.result[0].account.id // empty' 2>/dev/null)"
 }
 
 verify() {

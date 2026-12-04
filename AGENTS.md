@@ -147,6 +147,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   a redirect rule 403s on a token that works for everything else; also before pointing a retired domain at its replacement
 - **A WAF rule keyed on http.referer inverts** — `vendor/augustash/claude-config/memory/cloudflare/referer-is-not-a-security-condition.md`  
   before gating a rule on referer, or when a bot rule fires far less than the traffic it targets
+- **A geo rule challenges cron-job.org, and the job disables itself** — `vendor/augustash/claude-config/memory/cloudflare/geo-rule-blocks-cron-job-org.md`  
+  a cron-job.org job gets 403, or a site's external cron silently stopped; also before adding a geo rule
 - **A Pantheon site's own loopback arrives through Cloudflare** — `vendor/augustash/claude-config/memory/cloudflare/pantheon-loopback-through-cloudflare.md`  
   before challenging or blocking a cloud ASN (Google Cloud, Azure) on a Pantheon site; also Action Scheduler quietly backing up
 - **Proxying a Pantheon site through Cloudflare** — `vendor/augustash/claude-config/memory/cloudflare/proxying-pantheon-ssl-mode.md`  
