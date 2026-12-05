@@ -32,6 +32,17 @@ project loses the hard-won detail and gives each site a different answer to the 
   JS string assembly: they announce that something was hidden. Reference: md,
   `md_core/src/Mail/EmailCloak.php` and `/api/mail`. A static page has no server, so it states
   the treatment in copy instead of faking it.
+- **An email shows as a split button: `@` to write, a copy end to copy.** The main part is the
+  mailto (`@` as text, Kaza 2026-12-04: "emails should be indicated by the @ symbol"; subject
+  filled where there's context). Joined to its right is a shorter, darker copy end with a copy
+  icon. Feedback is an icon *in the copy icon's place*, in its colour, for about 2s: a check
+  when copied, a cross when it failed. No words beside it, and no colour change for failure (Kaza,
+  2026-12-05): a word under the button lands on whatever surrounds it, may not be legible, and
+  needs translating. The word stays in a visually hidden `aria-live` span for screen readers.
+  When the address has to be fetched first (a decoy token), claim the clipboard inside the click
+  with `ClipboardItem` holding the pending fetch: Safari refuses a `writeText` once an awaited
+  fetch has spent the user gesture. Reference: md, `EmailCloak::cloakAnchors`,
+  `md_core/js/email-cloak.js` (`say`), `.dmx-mailsplit` in the front theme's `dmx.css`.
 
 **How to apply:** before rendering a phone number or an email on any site or proposal, check this
 list and use the treatment. When a new treatment gets settled the same way, add it here.
