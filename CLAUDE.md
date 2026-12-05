@@ -59,6 +59,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Cap a full-bleed photo at its own width](memory/preferences/hero-image-blurred-backfill.md) — before giving a hero or photo band `background-size:cover`; ultra-wide screens upscale it soft
 - [Two options is a checkbox](memory/preferences/two-options-is-a-checkbox.md) — before building any control with exactly two choices: a select, an on/off pair, a toggle
 - [Slider navigation is the image's halves](memory/preferences/slider-halves-navigation.md) — before putting arrow buttons on a photo slider or carousel, or writing its swipe
+- [Content width follows Apple](memory/preferences/content-width-apple.md) — "what's our content width?", or before capping a text column or a gallery/hero photo
 - [Design around sidebars](memory/preferences/design-around-sidebars.md) — before laying out a detail page or any two-column page with a narrow info column; Kaza's lean
 - [Tables sidescroll, never restack into records](memory/preferences/table-sidescroll-default.md) — reach for a scroll cue, not a mobile card layout, whenever a table meets a narrow screen
 - [Sidescroll dead zones](memory/preferences/sidescroll-dead-zones.md) — a strip that scrolls over its middle but not its edges, or won't drag; also: never hijack a plain vertical wheel
