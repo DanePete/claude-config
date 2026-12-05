@@ -26,6 +26,10 @@ project loses the hard-won detail and gives each site a different answer to the 
   QR as `TEL:+1…`: the `+1` makes it dial from anywhere, and uppercase keeps it in QR
   alphanumeric mode, which makes a smaller code. Reference: md, `md_locator/js/sales-map.js`
   (`openCall`, `qr`, `telUri`), library `qrcode-generator`.
+- **Contact is one button, not a phone line plus an email link.** Where a menu or footer block offers
+  contact, it's a single "Contact" button that opens the call card (QR, `tel:`, hours, and the email
+  split button below), so phone and email stay together in one treatment. Don't list a separate Email
+  link beside it (Kaza, 2026-12-05, Overton menu).
 - **An email address ships as a decoy and is resolved on click.** The markup carries a
   plausible wrong address, which harvesters take and which bounces, plus an opaque token that
   only the server can reverse, through a flood-controlled endpoint. Don't use entity-encoding or
