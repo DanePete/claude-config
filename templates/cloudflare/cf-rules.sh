@@ -196,7 +196,7 @@ case "$CMD" in
     cf GET "/zones/$CF_ZONE_ID/rulesets/$rid"     > "$OUT/custom-rules.json"
     jq '.result.rules' "$OUT/custom-rules.json"   > "$OUT/rules.json"
     printf 'wrote %s/{rulesets,custom-rules,rules}.json  (ruleset %s)\n' "$OUT" "$rid"
-    printf 'edit rules.json, then: bash cf-rules.sh %s apply %s/rules.json\n' "$SITE_DIR" "$OUT"
+    printf 'edit rules.json, then: bash cf-rules.sh %s apply %s/rules.json\n' "$TARGET" "$OUT"
     ;;
 
   lists)
