@@ -1,6 +1,6 @@
 ---
 name: Style rules should cover as much ground as possible — page-specific styles break uniformity
-description: "When a change or styling fix lands on one display, it goes to every similar display. Fix a styling defect fix it at the widest level that is actually true — the token, the component, the utility — not with a rule scoped to that page or that instance. Offering a per-page fix as the safe option is the wrong instinct; scoping it narrowly is what breaks the design system."
+description: "When a change or styling fix lands on one display, it goes to every similar display, at the widest level that is actually true — the token, the component, the utility — not with a rule scoped to that page or that instance. Offering a per-page fix as the safe option is the wrong instinct; scoping it narrowly is what breaks the design system."
 type: feedback
 ---
 
