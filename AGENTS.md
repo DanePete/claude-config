@@ -35,7 +35,7 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Leave stopwords out of method names** — `vendor/augustash/claude-config/memory/preferences/method-naming.md`  
   no `a`/`an`/`the`/`to`; also trips Drupal's ValidFunctionName sniff
 - **Style rules cover as much ground as possible** — `vendor/augustash/claude-config/memory/preferences/style-rules-cover-ground.md`  
-  before scoping a style fix to one page or instance; Kaza's rule on uniformity
+  before scoping a change or style fix to one display; Kaza's rule: every similar display gets it too
 - **Show the option and require the sign-in** — `vendor/augustash/claude-config/memory/preferences/show-the-option-require-the-signin.md`  
   before gating a control on the visitor already being signed in, subscribed or otherwise qualified; a missing control reads as a broken one
 - **An aside opens from its trigger's side** — `vendor/augustash/claude-config/memory/preferences/aside-opens-over-its-trigger.md`  

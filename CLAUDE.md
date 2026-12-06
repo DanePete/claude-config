@@ -49,7 +49,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Turn Mutagen off when you start on a site](memory/preferences/ddev-mutagen-off.md) — starting work on any ddev site; also a container pegged by a sync agent, or Mutagen on despite the global setting
 - [Memory audit process](memory/preferences/memory-audit.md) — audit triggers and the `last_audit` daily floor
 - [Leave stopwords out of method names](memory/preferences/method-naming.md) — no `a`/`an`/`the`/`to`; also trips Drupal's ValidFunctionName sniff
-- [Style rules cover as much ground as possible](memory/preferences/style-rules-cover-ground.md) — before scoping a style fix to one page or instance; Kaza's rule on uniformity
+- [Style rules cover as much ground as possible](memory/preferences/style-rules-cover-ground.md) — before scoping a change or style fix to one display; Kaza's rule: every similar display gets it too
 - [Show the option and require the sign-in](memory/preferences/show-the-option-require-the-signin.md) — before gating a control on the visitor already being signed in, subscribed or otherwise qualified; a missing control reads as a broken one
 - [An aside opens from its trigger's side](memory/preferences/aside-opens-over-its-trigger.md) — before choosing which edge an off-canvas panel, drawer or filter sheet slides in from
 - [A defect nobody can see still gets fixed](memory/preferences/fix-what-nobody-sees.md) — before dismissing a sub-pixel or off-screen flaw as too small to bother with, or filing it as an acceptable quirk
