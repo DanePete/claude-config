@@ -33,6 +33,13 @@ call card's wording, its hours format, a contact block) goes to every display of
 without asking: the printed card carrying the same QR, every block showing hours, every place
 offering contact. Make the sweep part of the change, then list where it landed so he can look.
 
+**Spacing that should match is one value, set in one place.** Same session: two headings had each
+been given 40px down to their content by separate margins, and Kaza: *"I shouldn't have been
+changing them individually."* Equal numbers on separate elements drift the moment one is tuned.
+Put the gap on a shared wrapper (the heading plus any sub line as one header block) driven by one
+custom property, and take the content's own top margin away, so the gap is the same with or
+without a sub line and moves everywhere when it's changed.
+
 The corollary is that a genuinely instance-specific need is a signal about the *component*: it
 usually wants an additive optional prop, not a bespoke rule. See the reuse → extend → build-new
 escalation in the `content-migration-to-components` skill.
