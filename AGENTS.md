@@ -52,8 +52,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before giving a hero or photo band `background-size:cover`; ultra-wide screens upscale it soft
 - **Two options is a checkbox** — `vendor/augustash/claude-config/memory/preferences/two-options-is-a-checkbox.md`  
   before building any control with exactly two choices: a select, an on/off pair, a toggle
-- **Slider navigation is the image's halves** — `vendor/augustash/claude-config/memory/preferences/slider-halves-navigation.md`  
-  before putting arrow buttons on a photo slider or carousel, or writing its swipe
+- **Slider inputs** — `vendor/augustash/claude-config/memory/preferences/slider-inputs.md`  
+  building any slider, carousel or sidescroll strip, writing its swipe, or reaching for arrow buttons
 - **Content width follows Apple** — `vendor/augustash/claude-config/memory/preferences/content-width-apple.md`  
   "what's our content width?", or before capping a text column or a gallery/hero photo
 - **Design around sidebars** — `vendor/augustash/claude-config/memory/preferences/design-around-sidebars.md`  
