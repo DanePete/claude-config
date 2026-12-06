@@ -54,6 +54,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before building any control with exactly two choices: a select, an on/off pair, a toggle
 - **Slider inputs** — `vendor/augustash/claude-config/memory/preferences/slider-inputs.md`  
   building any slider, carousel or sidescroll strip, writing its swipe, or reaching for arrow buttons
+- **Scroll reveals come from the centre** — `vendor/augustash/claude-config/memory/preferences/reveal-from-centre.md`  
+  staggering a grid, card row or tile wall as it scrolls into view
 - **Content width follows Apple** — `vendor/augustash/claude-config/memory/preferences/content-width-apple.md`  
   "what's our content width?", or before capping a text column or a gallery/hero photo
 - **Design around sidebars** — `vendor/augustash/claude-config/memory/preferences/design-around-sidebars.md`  
