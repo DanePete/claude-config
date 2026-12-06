@@ -39,4 +39,12 @@ No arrow buttons and no drawn indicators. Arrows cover the photo and pull the ey
 trying. The only hint is the cursor (`w-resize` / `e-resize`).
 - Use two transparent half overlays, or one handler comparing `clientX` to the midpoint. Keep other controls on
   the image (a credits button, say) above the halves and excluded from the click.
+- **Drag still applies, and it fights the halves unless you handle it.** A press-drag-release inside one half
+  fires that half's click on release, so dragging right on the right half steps *forward*. A quick drag that seems
+  to work is that click, not the drag. Step once when the drag passes a threshold (Overton: 40px), in the drag's
+  direction, and swallow the click that ends it. A press that doesn't travel stays a half-click. Kaza caught this
+  2026-12-05 after the halves had been called a substitute for drag.
+- The wheel steps once per gesture: add up `deltaX` (or shift+`deltaY`) to a threshold, step, then ignore events
+  until they stop briefly. A trackpad's momentum otherwise flicks through a dozen photos. `preventDefault` it, or a
+  Mac trackpad swipe pages the browser back.
 - Thumbnails, counters and grids are separate controls and don't replace the halves.
