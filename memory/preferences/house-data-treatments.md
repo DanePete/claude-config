@@ -16,16 +16,21 @@ project loses the hard-won detail and gives each site a different answer to the 
 
 **The current treatments.** Reuse the reference implementation; don't rebuild from memory.
 
-- **A phone number opens a call card.** The card shows a QR code to scan from a desk, the number
-  as a `tel:` link to tap on a phone, and the hint "Scan to call" over "Unlock, then scan to text".
-  Kaza's testing (2026-12-04, Overton proposal) settled the wording: a scan from the lock screen
-  calls, but texting needs the phone unlocked before scanning. The earlier hint ("Unlock your
-  phone, then scan to call", on the belief that a locked iPhone offers Messages instead of Call)
-  had it backwards; correct it wherever it still ships. The same two lines go on printed pieces
-  that carry the QR, such as a business card. Encode the
-  QR as `TEL:+1…`: the `+1` makes it dial from anywhere, and uppercase keeps it in QR
-  alphanumeric mode, which makes a smaller code. Reference: md, `md_locator/js/sales-map.js`
-  (`openCall`, `qr`, `telUri`), library `qrcode-generator`.
+- **A phone number opens a call card.** White card, headed "Reach Us" in the site's heading
+  treatment, with a context line under it only when there is one (which car, why they're calling);
+  never the firm's name, which the page already says. The site's phone icon sits over the QR (md's
+  pattern: an icon says what a code does). Under the code, tight to it, one line in bold alert red:
+  "Unlock, then scan to text". No "Scan to call": scanning calls on its own, so only the step people
+  miss is written (Kaza, 2026-12-06, Overton; his 2026-12-04 testing found a lock-screen scan calls
+  and texting needs the phone unlocked first, and the earlier "Unlock your phone, then scan to call"
+  had it backwards). Then the number as a `tel:` link, then the hours: days on one line, times on
+  the next, an arrow icon inside each range in place of "to" (a hidden " to " for screen readers),
+  no comma, the time zone in parentheses, e.g. "Monday → Saturday" / "10am → 8pm (ET)". Use that
+  hours form wherever hours show on the site. Encode the QR as `TEL:+1…`: the `+1` makes it dial
+  from anywhere, and uppercase keeps it in QR alphanumeric mode, which makes a smaller code.
+  Reference: Overton proposal `src/app.js` (`openCall`); md, `md_locator/js/sales-map.js`
+  (`openCall`, `qr`, `telUri`), library `qrcode-generator`. md still prints "Scan to call" and
+  should drop it.
 - **Contact is one button, not a phone line plus an email link.** Where a menu or footer block offers
   contact, it's a single "Contact" button that opens the call card (QR, `tel:`, hours, and the email
   split button below), so phone and email stay together in one treatment. Don't list a separate Email
