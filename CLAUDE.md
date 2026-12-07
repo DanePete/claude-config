@@ -119,6 +119,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [A WAF rule keyed on http.referer inverts](memory/cloudflare/referer-is-not-a-security-condition.md) — before gating a rule on referer, or when a bot rule fires far less than the traffic it targets
 - [A geo rule challenges cron-job.org, and the job disables itself](memory/cloudflare/geo-rule-blocks-cron-job-org.md) — a cron-job.org job gets 403, or a site's external cron silently stopped; also before adding a geo rule
 - [A Pantheon site's own loopback arrives through Cloudflare](memory/cloudflare/pantheon-loopback-through-cloudflare.md) — before challenging or blocking a cloud ASN (Google Cloud, Azure) on a Pantheon site; also Action Scheduler quietly backing up
+- [Pantheon's next-gen GCDN is Cloudflare](memory/cloudflare/pantheon-nextgen-gcdn.md) — a Pantheon site moving off Fastly, an integration newly challenged or 403'd, or keeping our zone in front (O2O)
 - [Proxying a Pantheon site through Cloudflare](memory/cloudflare/proxying-pantheon-ssl-mode.md) — before orange-clouding a Pantheon domain; a 301 to the identical URL; or trusting a rule on a zone that may be DNS-only
 
 #### Drupal
