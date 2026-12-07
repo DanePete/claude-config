@@ -43,8 +43,15 @@ tighten anything. So it is a baseline. It doesn't replace our own mitigation: it
 site's expensive paths (facet crawls, autocomplete, login), and it gives us nothing to verify
 against. Our own zone, now via O2O below, stays where we control mitigation. Two consequences:
 
-- A **visitor** false positive has no fix. Corporate VPNs, Azure Virtual Desktop and shared
-  office IPs can be challenged, and only machine traffic can be allowlisted.
+- A **visitor** false positive can be challenged (corporate VPNs, Azure Virtual Desktop, shared
+  office IPs), and neither bypass helps a browser directly. A browser can't send a custom
+  header, and a forced browser-UA bypass exempts every bot spoofing that UA. **With our zone
+  in front, it can be fixed:** a Transform Rule adds `x-pantheon-bot-bypass` for the traffic we
+  choose (an IP, an ASN, a cookie) or for everything that passes our rules. That makes our zone
+  the tuning knob for Pantheon's filter. Two caveats. Confirm on the first migrated site that
+  O2O carries the added header through. And a stale or wrong token in that rule 403s every
+  request it touches, which is the whole site if it applies to all traffic. Tokens expire at
+  6 months, so rotation belongs in the round. With no zone in front, there is no fix.
 - A block that leaves **no trace in the origin log** points at this layer. On a site with no
   zone, nobody sees it until the client calls. When a site migrates, check its machine traffic
   (monitors, imports, webhooks, cron) before calling the move done.
