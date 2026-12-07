@@ -37,6 +37,10 @@ for it**. Closing full screen ends playback.
   because a closed popover is `display: none`.
 - **Don't hand the video to iOS's native fullscreen player** (`webkitEnterFullscreen`). That is
   what leaves your own player open behind it, and it swaps the house controls for Apple's.
+- **Wake the control bar on typed pointer events, never `mousemove`/`touchstart`.** On a tap
+  iOS first fires a synthetic mousemove; revealing the bar in answer reads to Safari as a
+  hover-reveal, so it swallows the tap and pausing takes a double-tap. Wake on `pointermove`
+  only when `pointerType === 'mouse'`, and on `pointerdown` for touch.
 - **The prompt must sit under the close button.** If it sits over it, the X dims and taps on it
   dismiss the prompt instead of closing.
 
