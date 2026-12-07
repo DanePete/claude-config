@@ -214,6 +214,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   an item saved to index at once stays pending till cron, with isCleanUrl() given null in the PHP log
 - **An autocomplete endpoint is a PHP worker per keystroke** — `vendor/augustash/claude-config/memory/drupal/autocomplete-per-keystroke.md`  
   building or reviewing an as-you-type search box, or worker saturation traced to a suggest URL
+- **Quicklink at its defaults is a burst of renders per visitor** — `vendor/augustash/claude-config/memory/drupal/quicklink-unthrottled-prefetch.md`  
+  workers max out in bursts from one real visitor on a listing after the bots are gone; also any site with drupal/quicklink
 - **On a login-walled site every probe is a full render** — `vendor/augustash/claude-config/memory/drupal/login-wall-scanner-probes.md`  
   a log sweep finds no 404s on a site behind anonymous_redirect; also before testing a probe block on ddev
 - **Search API / Solr convention** — `vendor/augustash/claude-config/memory/drupal/search-api-solr-convention.md`  
