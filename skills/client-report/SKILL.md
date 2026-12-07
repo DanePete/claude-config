@@ -1131,9 +1131,12 @@ title block and lists them:
 - Mark the active section with `IntersectionObserver` and hide the nav in print.
 - Use an opaque ground: a translucent bar shifts colour as it passes over
   differently-coloured sections.
-- Give sections a *small* `scroll-margin-top` (about 8px). Their own top padding
-  already clears the heading, and a large margin shows the tail of the previous
-  section under the nav after a jump.
+- Offset every jump by the nav's own height: `scroll-margin-top: var(--nav-h)`, with
+  `--nav-h` set from `nav.offsetHeight` on load and resize, since the nav wraps on a
+  phone. The heading then lands just under the nav, the section's own top padding
+  being the gap. The earlier rule, an 8px margin trusting that padding to clear the
+  nav, left every heading behind a 58px bar (Kaza, mhs 2026-12-07: *"scroll to be
+  negative the nav height"*).
 - Centre the items on desktop; left-align on a phone, where the list scrolls sideways
   and keeps the active item in view.
 - No bottom border at rest. The hairline appears only once the nav is stuck, toggled
