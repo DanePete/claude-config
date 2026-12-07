@@ -37,6 +37,18 @@ There are two ways to let those through, both set with Terminus:
 
 Neither one bypasses Pantheon's WAF, rate limits or targeted protections.
 
+**It is one filter for every Pantheon site, and we can't tune it.** There is no zone, no rule,
+no sensitivity setting and no event log. The bypasses only let traffic through; we can't
+tighten anything. So it is a baseline. It doesn't replace our own mitigation: it can't know a
+site's expensive paths (facet crawls, autocomplete, login), and it gives us nothing to verify
+against. Our own zone, now via O2O below, stays where we control mitigation. Two consequences:
+
+- A **visitor** false positive has no fix. Corporate VPNs, Azure Virtual Desktop and shared
+  office IPs can be challenged, and only machine traffic can be allowlisted.
+- A block that leaves **no trace in the origin log** points at this layer. On a site with no
+  zone, nobody sees it until the client calls. When a site migrates, check its machine traffic
+  (monitors, imports, webhooks, cron) before calling the move done.
+
 ## Our Cloudflare zones stay in front, via O2O
 
 Keeping a client's orange-clouded zone in front is supported as Cloudflare
