@@ -52,6 +52,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before giving a hero or photo band `background-size:cover`; ultra-wide screens upscale it soft
 - **Two options is a checkbox** — `vendor/augustash/claude-config/memory/preferences/two-options-is-a-checkbox.md`  
   before building any control with exactly two choices: a select, an on/off pair, a toggle
+- **Video on phones** — `vendor/augustash/claude-config/memory/preferences/video-on-phones.md`  
+  building or reviewing any player a visitor presses play on: what a phone does on play, upright, and on close
 - **Slider inputs** — `vendor/augustash/claude-config/memory/preferences/slider-inputs.md`  
   building any slider, carousel or sidescroll strip, writing its swipe, or reaching for arrow buttons
 - **Scroll reveals come from the centre** — `vendor/augustash/claude-config/memory/preferences/reveal-from-centre.md`  
