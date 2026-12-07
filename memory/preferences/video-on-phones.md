@@ -18,9 +18,11 @@ for it**. Closing full screen ends playback.
    and Kaza ruled the space matters more: "on mobile it really matters, you gain a lot of
    space with fullscreen." The cost, accepted: Apple's controls, and anything you draw over the
    video (narration cards) doesn't show inside it, so the transcript has to carry it.
-2. **Upright → a "Turn your phone sideways" prompt**, in the house style, wherever the house
-   player is full screen (Android, and the fallback below). Apple's player turns with the phone
-   itself, so iPhone needs no prompt and no hold. The DMX version is a
+2. **Upright → a "Turn your phone sideways" prompt**, in the house style. On iPhone too:
+   opened straight away, Apple's player skipped the turn (Kaza flagged it). But Apple's
+   fullscreen opens only from a tap and a turn isn't one, so on iPhone the turn swaps the
+   prompt to **"Tap to play"**, and that tap opens Apple's player sideways. Already sideways at
+   the first press: straight to Apple's player in one tap. The DMX version is a
    lime phone icon rocking sideways with a tracked Termina label on navy. It shows only while
    the film fills an upright screen (an `orientation: portrait` media query), hides as soon as
    the phone turns, and is a button: a tap means "I'll watch upright" and starts playback.
