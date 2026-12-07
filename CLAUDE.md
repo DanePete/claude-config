@@ -99,6 +99,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Drupal log settings](memory/standards/drupal-log-settings.md) — cron logging off, 10,000-row dblog; also a log that reaches back only hours
 - [Sitemap base URL](memory/standards/sitemap-base-url.md) — every round; also sitemap links on http, on a host that redirects, or on http://default
 - [Turnstile replaces antibot](memory/standards/turnstile-replaces-antibot.md) — every round on a site with Turnstile; also antibot still installed, or a form left with no challenge
+- [Quicklink throttle](memory/standards/quicklink-throttle.md) — every round on a site with drupal/quicklink; also workers maxing out in bursts from one visitor
 
 #### Accessibility
 

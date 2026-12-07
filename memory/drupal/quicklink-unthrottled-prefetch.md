@@ -20,7 +20,7 @@ consistently. On mhs (2026-12-07), after two Cloudflare rules removed the crawle
 remaining saturation events were quicklink bursts off `/art`. Those bursts were only about 6% of
 page requests, so a volume table hides them. The damage comes from concurrency, not total load.
 
-**Fix: keep it and limit it, in `quicklink.settings.yml`.**
+**Fix: keep it and limit it** (now the standard, [quicklink-throttle](../standards/quicklink-throttle.md)):
 
 ```yaml
 url_patterns_to_ignore: page=      # pager links: the costliest renders, the least clicked
