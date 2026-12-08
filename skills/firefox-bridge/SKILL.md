@@ -42,6 +42,9 @@ reads `false`.
   tab to it once at the start of review. Then reload by `navigate` with a bumped query string
   (`?v=3#<section>`): `http.server` sends no cache headers, and both a plain reload and
   `reload { bypassCache: true }` showed the old copy. Check one edited string with `eval` after.
+  **Check for unsaved marks first**: if the doc's Save button reads *Save*, the reviewer has
+  clicked an approval or typed an answer (a Work panel approves on a click anywhere in it), and
+  the reload throws Firefox's leave-page prompt at them. Tell them instead of reloading over it.
 - **`eval`** runs in the content-script world. The DOM is shared, and page globals are
   on `window.wrappedJSObject`. Return JSON. Async functions are awaited.
 - **`click` and `type` are synthetic** (`isTrusted` false). A control that ignores them
