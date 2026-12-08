@@ -30,9 +30,11 @@ reads `false`.
   they're reading. Close only tabs you opened.
 - **Reloading a review doc:** `list_tabs`, find the doc's tab, then `reload`. That
   replaces asking for ⌘R ([client-report](../client-report/SKILL.md) §8). **Put them back
-  where they were** (Kaza, cfn 2026-12-08): before the reload, `eval` their `scrollY` and
-  which collapsible section is open into `sessionStorage`; after it, reopen that section and
-  `scrollTo` the saved spot. A client-report doc opens only its first section on load, so a
+  where they were** (Kaza, cfn 2026-12-08): before the reload, `eval` their `scrollY` into
+  `sessionStorage` and `history.replaceState` the URL hash to the open section's id (the doc
+  opens the hash's section on load); after it, `scrollTo` the saved spot. Reopening the
+  section by clicking its heading instead runs the doc's own scroll compensation and lands
+  them somewhere else. A client-report doc opens only its first section on load, so a
   plain reload strands them at the top.
 - **`eval` can't reach a `file://` tab** ("Missing host permission for the tab"), though
   `reload` and `navigate` can. To keep their place, serve the doc's folder on localhost
