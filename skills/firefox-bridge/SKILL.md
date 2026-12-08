@@ -39,8 +39,9 @@ reads `false`.
 - **`eval` can't reach a `file://` tab** ("Missing host permission for the tab"), though
   `reload` and `navigate` can. To keep their place, serve the doc's folder on localhost
   (`python3 -m http.server <port> --bind 127.0.0.1`, in the background) and `navigate` their
-  tab to it once at the start of review. Reload it with `bypassCache: true`: `http.server` sends no
-  cache headers, so a plain reload can show the old copy (a removed section was still there).
+  tab to it once at the start of review. Then reload by `navigate` with a bumped query string
+  (`?v=3#<section>`): `http.server` sends no cache headers, and both a plain reload and
+  `reload { bypassCache: true }` showed the old copy. Check one edited string with `eval` after.
 - **`eval`** runs in the content-script world. The DOM is shared, and page globals are
   on `window.wrappedJSObject`. Return JSON. Async functions are awaited.
 - **`click` and `type` are synthetic** (`isTrusted` false). A control that ignores them
