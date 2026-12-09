@@ -49,7 +49,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Turn Mutagen off when you start on a site](memory/preferences/ddev-mutagen-off.md) — starting work on any ddev site; also a container pegged by a sync agent, or Mutagen on despite the global setting
 - [Memory audit process](memory/preferences/memory-audit.md) — audit triggers and the `last_audit` daily floor
 - [Leave stopwords out of method names](memory/preferences/method-naming.md) — no `a`/`an`/`the`/`to`; also trips Drupal's ValidFunctionName sniff
-- [Style rules cover as much ground as possible](memory/preferences/style-rules-cover-ground.md) — before scoping a style fix to one page or instance; Kaza's rule on uniformity
+- [Style rules cover as much ground as possible](memory/preferences/style-rules-cover-ground.md) — before scoping a change or style fix to one display; Kaza's rule: every similar display gets it too
 - [Show the option and require the sign-in](memory/preferences/show-the-option-require-the-signin.md) — before gating a control on the visitor already being signed in, subscribed or otherwise qualified; a missing control reads as a broken one
 - [An aside opens from its trigger's side](memory/preferences/aside-opens-over-its-trigger.md) — before choosing which edge an off-canvas panel, drawer or filter sheet slides in from
 - [A defect nobody can see still gets fixed](memory/preferences/fix-what-nobody-sees.md) — before dismissing a sub-pixel or off-screen flaw as too small to bother with, or filing it as an acceptable quirk
@@ -57,6 +57,12 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Use scale classes, not arbitrary Tailwind values](memory/preferences/tailwind-no-arbitrary-values.md) — Cyle's rule: no bracket utilities like `text-[2rem]`, snap to the scale
 - [Check mobile on every CSS change](memory/preferences/mobile-breakpoint-check.md) — before calling any CSS done; Neo previews each component at its breakpoints, so look rather than reason
 - [Cap a full-bleed photo at its own width](memory/preferences/hero-image-blurred-backfill.md) — before giving a hero or photo band `background-size:cover`; ultra-wide screens upscale it soft
+- [Two options is a checkbox](memory/preferences/two-options-is-a-checkbox.md) — before building any control with exactly two choices: a select, an on/off pair, a toggle
+- [Video on phones](memory/preferences/video-on-phones.md) — building or reviewing any player a visitor presses play on: what a phone does on play, upright, and on close
+- [Slider inputs](memory/preferences/slider-inputs.md) — building any slider, carousel or sidescroll strip, writing its swipe, or reaching for arrow buttons
+- [Scroll reveals come from the centre](memory/preferences/reveal-from-centre.md) — staggering a grid, card row or tile wall as it scrolls into view
+- [Content width follows Apple](memory/preferences/content-width-apple.md) — "what's our content width?", or before capping a text column or a gallery/hero photo
+- [Design around sidebars](memory/preferences/design-around-sidebars.md) — before laying out a detail page or any two-column page with a narrow info column; Kaza's lean
 - [Tables sidescroll, never restack into records](memory/preferences/table-sidescroll-default.md) — reach for a scroll cue, not a mobile card layout, whenever a table meets a narrow screen
 - [Sidescroll dead zones](memory/preferences/sidescroll-dead-zones.md) — a strip that scrolls over its middle but not its edges, or won't drag; also: never hijack a plain vertical wheel
 - [Comment style](memory/preferences/comments.md) — concise; explain the WHY, skip the obvious
@@ -78,10 +84,12 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Test reminders](memory/preferences/test-reminders.md) — surface existing tests when changing covered code, flag coverage gaps
 - [Trust contrib tests](memory/preferences/trust-contrib-tests.md) — cover only the seam we own; never hit a live external API
 - [No time-based test waits](memory/preferences/no-time-based-test-waits.md) — wait on the condition, never a fixed delay
+- [Time lives in Harvest](memory/preferences/time-lives-in-harvest.md) — any question about hours used, budget left or time spent on a project; nothing else records time
 - [Quote the tooling, not the minutes](memory/pricing/quote-the-tooling.md) — before putting hours on a Work row, especially when our module or harness makes the fix quick
 - [Transactional email on our account](memory/preferences/transactional-email-on-our-account.md) — before pointing a site at the client's existing ESP, or treating the subscription fee as the deciding factor
 - [Proactively clean up cruft](memory/preferences/proactive-cleanup.md) — offer to fix warnings and dead code near the work, in its own commit
 - [A legacy URL's pageviews say nothing about the words in it](memory/preferences/traffic-count-is-not-a-search-signal.md) — before citing an old URL's traffic as evidence for a word, a label, a slug or a heading
+- [Meter requests to outside services](memory/preferences/meter-outside-requests.md) — before scripting more than a few calls to a service we don't run, or on a 429
 - [Prove code is dead against its consumers](memory/preferences/prove-code-is-dead.md) — before deleting code that looks dead, or concluding a change is a no-op because saved state is unchanged
 
 #### Standards
@@ -91,6 +99,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Drupal log settings](memory/standards/drupal-log-settings.md) — cron logging off, 10,000-row dblog; also a log that reaches back only hours
 - [Sitemap base URL](memory/standards/sitemap-base-url.md) — every round; also sitemap links on http, on a host that redirects, or on http://default
 - [Turnstile replaces antibot](memory/standards/turnstile-replaces-antibot.md) — every round on a site with Turnstile; also antibot still installed, or a form left with no challenge
+- [Quicklink throttle](memory/standards/quicklink-throttle.md) — every round on a site with drupal/quicklink; also workers maxing out in bursts from one visitor
 
 #### Accessibility
 
@@ -108,7 +117,9 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [Cloudflare WAF and event tool](memory/cloudflare/waf-rule-tool.md) — before hand-rolling Cloudflare API calls, when a valid token reads as Invalid API Token, or for Free-plan rate limiting limits
 - [A Single Redirect needs its own token permission](memory/cloudflare/single-redirect-permission.md) — a redirect rule 403s on a token that works for everything else; also before pointing a retired domain at its replacement
 - [A WAF rule keyed on http.referer inverts](memory/cloudflare/referer-is-not-a-security-condition.md) — before gating a rule on referer, or when a bot rule fires far less than the traffic it targets
+- [A geo rule challenges cron-job.org, and the job disables itself](memory/cloudflare/geo-rule-blocks-cron-job-org.md) — a cron-job.org job gets 403, or a site's external cron silently stopped; also before adding a geo rule
 - [A Pantheon site's own loopback arrives through Cloudflare](memory/cloudflare/pantheon-loopback-through-cloudflare.md) — before challenging or blocking a cloud ASN (Google Cloud, Azure) on a Pantheon site; also Action Scheduler quietly backing up
+- [Pantheon's next-gen GCDN is Cloudflare](memory/cloudflare/pantheon-nextgen-gcdn.md) — a Pantheon site moving off Fastly, an integration newly challenged or 403'd, or keeping our zone in front (O2O)
 - [Proxying a Pantheon site through Cloudflare](memory/cloudflare/proxying-pantheon-ssl-mode.md) — before orange-clouding a Pantheon domain; a 301 to the identical URL; or trusting a rule on a zone that may be DNS-only
 
 #### Drupal
@@ -136,6 +147,7 @@ no more. Open the file the moment a line looks relevant; that's the whole design
 - [A cloned environment reports 100% indexed and returns nothing](memory/drupal/solr-empty-after-content-clone.md) — search is dead on a freshly cloned environment while status says 100%; also before trusting search-api:status after any DB copy
 - [search_api's post-request indexing dies without a request](memory/drupal/search-api-post-request-indexing-no-request.md) — an item saved to index at once stays pending till cron, with isCleanUrl() given null in the PHP log
 - [An autocomplete endpoint is a PHP worker per keystroke](memory/drupal/autocomplete-per-keystroke.md) — building or reviewing an as-you-type search box, or worker saturation traced to a suggest URL
+- [Quicklink at its defaults is a burst of renders per visitor](memory/drupal/quicklink-unthrottled-prefetch.md) — workers max out in bursts from one real visitor on a listing after the bots are gone; also any site with drupal/quicklink
 - [On a login-walled site every probe is a full render](memory/drupal/login-wall-scanner-probes.md) — a log sweep finds no 404s on a site behind anonymous_redirect; also before testing a probe block on ddev
 - [Search API / Solr convention](memory/drupal/search-api-solr-convention.md) — standard index/server names and the DDEV Solr build; also solr1–solr3 containers still running, or a collection refusing 3 shards
 - [A subscriber naming a contrib class in getSubscribedEvents deadlocks deploy](memory/drupal/event-subscriber-contrib-class-deadlock.md) — every drush command dies on a missing class right after a deploy, including the import that would fix it
@@ -366,10 +378,12 @@ what Claude Code actually loads for discovery, so keep it sharp there.
 - [content-migration-to-components](skills/content-migration-to-components/SKILL.md) — building a page out of migrated content: what shape it is, reuse/extend/build-new, and verifying the result
 - [content-seo-review](skills/content-seo-review/SKILL.md) — a page's copy has to be found: headings that match their sections, sections that quote alone, the searcher's words; judged by ai-visibility's per-page citations
 - [drupal-11-upgrade](skills/drupal-11-upgrade/SKILL.md) — running a D10→D11 upgrade on Pantheon, built around the failures that report success
-- [firefox-devtools](skills/firefox-devtools/SKILL.md) — driving a real Firefox from Claude: console, network, DOM, logpoints and profiling on a running site, for Firefox-specific bugs or devs who prefer its DevTools to Chrome's
+- [firefox-bridge](skills/firefox-bridge/SKILL.md) — the dev's own Firefox, with no Marionette: reload a doc they're reviewing, or read a live tab's console and network in their session
+- [firefox-solo](skills/firefox-solo/SKILL.md) — Claude's own browser checks in a headless Firefox: screenshots, layout, console, network, a scripted flow or a phone width; never the dev's browser
 - [log-audit](skills/log-audit/SKILL.md) — a broken integration, errors from a system you can't see, a log export to sweep; also sizing a facet-crawler threshold
 - [memory-management](skills/memory-management/SKILL.md) — writing, curating, or auditing a memory: qualification, tier, index-entry form, and the commit steps
 - [pom-plus](skills/pom-plus/SKILL.md) — an update round for a POM+ client: the per-round log, performance, bot and search passes, and the quarterly accessibility scan
 - [product-cutout](skills/product-cutout/SKILL.md) — batch product cutouts on macOS from folders or a Dropbox; also a cutout with a border, rim, missing part or bad edge
 - [site-chat](skills/site-chat/SKILL.md) — building or extending an AI chat that answers from a client's own pages and data and brings qualified readers to an advisor, live or as a lead
+- [site-forms](skills/site-forms/SKILL.md) — building or auditing a visitor-facing form, mock or live: fields, phone input, validation, confirmation, notification email, spam, what a submission stores
 - [site-update](skills/site-update/SKILL.md) — a dependency round on a site (Drupal or WordPress); owns patch triage, so also when a patch fails to apply or an edited one seems ignored; and after upgrading ddev

@@ -3,7 +3,7 @@ name: ada-title-ii-web-rule
 description: What the ADA Title II web rule actually requires of a public-entity client, read from the regulation; the basis for reporting their standing.
 metadata:
   type: reference
-  reviewed: 2026-10-23
+  reviewed: 2026-12-04
   review_every_days: 30
 ---
 
@@ -27,6 +27,12 @@ for.
   government, no Census population of its own). An *instrumentality* of a state or local
   government instead takes that government's population. Which one a client is, is their
   counsel's call. Advise planning to the earlier date.
+
+**Watch at each review:** secondary sites report a National Federation of the Blind suit
+challenging the 2026 extension. As of 2026-12-04 no ruling or docket was confirmed from a
+primary source, and eCFR (2026-12-01) still carries the dates above. A ruling vacating the
+interim final rule would restore the original 2026 and 2027 dates, so look it up on
+CourtListener or PACER before quoting a date to a client.
 
 **It is not a score.** WCAG conformance is per *page*, judged on the whole page, and a
 multi-step process conforms only if every step does. Vendor scores (Siteimprove's DCI and

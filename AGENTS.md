@@ -35,7 +35,7 @@ These files are authoritative and kept current by the team. Prefer conventions h
 - **Leave stopwords out of method names** — `vendor/augustash/claude-config/memory/preferences/method-naming.md`  
   no `a`/`an`/`the`/`to`; also trips Drupal's ValidFunctionName sniff
 - **Style rules cover as much ground as possible** — `vendor/augustash/claude-config/memory/preferences/style-rules-cover-ground.md`  
-  before scoping a style fix to one page or instance; Kaza's rule on uniformity
+  before scoping a change or style fix to one display; Kaza's rule: every similar display gets it too
 - **Show the option and require the sign-in** — `vendor/augustash/claude-config/memory/preferences/show-the-option-require-the-signin.md`  
   before gating a control on the visitor already being signed in, subscribed or otherwise qualified; a missing control reads as a broken one
 - **An aside opens from its trigger's side** — `vendor/augustash/claude-config/memory/preferences/aside-opens-over-its-trigger.md`  
@@ -50,6 +50,18 @@ These files are authoritative and kept current by the team. Prefer conventions h
   before calling any CSS done; Neo previews each component at its breakpoints, so look rather than reason
 - **Cap a full-bleed photo at its own width** — `vendor/augustash/claude-config/memory/preferences/hero-image-blurred-backfill.md`  
   before giving a hero or photo band `background-size:cover`; ultra-wide screens upscale it soft
+- **Two options is a checkbox** — `vendor/augustash/claude-config/memory/preferences/two-options-is-a-checkbox.md`  
+  before building any control with exactly two choices: a select, an on/off pair, a toggle
+- **Video on phones** — `vendor/augustash/claude-config/memory/preferences/video-on-phones.md`  
+  building or reviewing any player a visitor presses play on: what a phone does on play, upright, and on close
+- **Slider inputs** — `vendor/augustash/claude-config/memory/preferences/slider-inputs.md`  
+  building any slider, carousel or sidescroll strip, writing its swipe, or reaching for arrow buttons
+- **Scroll reveals come from the centre** — `vendor/augustash/claude-config/memory/preferences/reveal-from-centre.md`  
+  staggering a grid, card row or tile wall as it scrolls into view
+- **Content width follows Apple** — `vendor/augustash/claude-config/memory/preferences/content-width-apple.md`  
+  "what's our content width?", or before capping a text column or a gallery/hero photo
+- **Design around sidebars** — `vendor/augustash/claude-config/memory/preferences/design-around-sidebars.md`  
+  before laying out a detail page or any two-column page with a narrow info column; Kaza's lean
 - **Tables sidescroll, never restack into records** — `vendor/augustash/claude-config/memory/preferences/table-sidescroll-default.md`  
   reach for a scroll cue, not a mobile card layout, whenever a table meets a narrow screen
 - **Sidescroll dead zones** — `vendor/augustash/claude-config/memory/preferences/sidescroll-dead-zones.md`  
@@ -92,12 +104,16 @@ These files are authoritative and kept current by the team. Prefer conventions h
   cover only the seam we own; never hit a live external API
 - **No time-based test waits** — `vendor/augustash/claude-config/memory/preferences/no-time-based-test-waits.md`  
   wait on the condition, never a fixed delay
+- **Time lives in Harvest** — `vendor/augustash/claude-config/memory/preferences/time-lives-in-harvest.md`  
+  any question about hours used, budget left or time spent on a project; nothing else records time
 - **Transactional email on our account** — `vendor/augustash/claude-config/memory/preferences/transactional-email-on-our-account.md`  
   before pointing a site at the client's existing ESP, or treating the subscription fee as the deciding factor
 - **Proactively clean up cruft** — `vendor/augustash/claude-config/memory/preferences/proactive-cleanup.md`  
   offer to fix warnings and dead code near the work, in its own commit
 - **A legacy URL's pageviews say nothing about the words in it** — `vendor/augustash/claude-config/memory/preferences/traffic-count-is-not-a-search-signal.md`  
   before citing an old URL's traffic as evidence for a word, a label, a slug or a heading
+- **Meter requests to outside services** — `vendor/augustash/claude-config/memory/preferences/meter-outside-requests.md`  
+  before scripting more than a few calls to a service we don't run, or on a 429
 - **Prove code is dead against its consumers** — `vendor/augustash/claude-config/memory/preferences/prove-code-is-dead.md`  
   before deleting code that looks dead, or concluding a change is a no-op because saved state is unchanged
 
@@ -118,6 +134,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   every round; also sitemap links on http, on a host that redirects, or on http://default
 - **Turnstile replaces antibot** — `vendor/augustash/claude-config/memory/standards/turnstile-replaces-antibot.md`  
   every round on a site with Turnstile; also antibot still installed, or a form left with no challenge
+- **Quicklink throttle** — `vendor/augustash/claude-config/memory/standards/quicklink-throttle.md`  
+  every round on a site with drupal/quicklink; also workers maxing out in bursts from one visitor
 
 ## Accessibility
 
@@ -143,8 +161,12 @@ These files are authoritative and kept current by the team. Prefer conventions h
   a redirect rule 403s on a token that works for everything else; also before pointing a retired domain at its replacement
 - **A WAF rule keyed on http.referer inverts** — `vendor/augustash/claude-config/memory/cloudflare/referer-is-not-a-security-condition.md`  
   before gating a rule on referer, or when a bot rule fires far less than the traffic it targets
+- **A geo rule challenges cron-job.org, and the job disables itself** — `vendor/augustash/claude-config/memory/cloudflare/geo-rule-blocks-cron-job-org.md`  
+  a cron-job.org job gets 403, or a site's external cron silently stopped; also before adding a geo rule
 - **A Pantheon site's own loopback arrives through Cloudflare** — `vendor/augustash/claude-config/memory/cloudflare/pantheon-loopback-through-cloudflare.md`  
   before challenging or blocking a cloud ASN (Google Cloud, Azure) on a Pantheon site; also Action Scheduler quietly backing up
+- **Pantheon's next-gen GCDN is Cloudflare** — `vendor/augustash/claude-config/memory/cloudflare/pantheon-nextgen-gcdn.md`  
+  a Pantheon site moving off Fastly, an integration newly challenged or 403'd, or keeping our zone in front (O2O)
 - **Proxying a Pantheon site through Cloudflare** — `vendor/augustash/claude-config/memory/cloudflare/proxying-pantheon-ssl-mode.md`  
   before orange-clouding a Pantheon domain; a 301 to the identical URL; or trusting a rule on a zone that may be DNS-only
 
@@ -196,6 +218,8 @@ These files are authoritative and kept current by the team. Prefer conventions h
   an item saved to index at once stays pending till cron, with isCleanUrl() given null in the PHP log
 - **An autocomplete endpoint is a PHP worker per keystroke** — `vendor/augustash/claude-config/memory/drupal/autocomplete-per-keystroke.md`  
   building or reviewing an as-you-type search box, or worker saturation traced to a suggest URL
+- **Quicklink at its defaults is a burst of renders per visitor** — `vendor/augustash/claude-config/memory/drupal/quicklink-unthrottled-prefetch.md`  
+  workers max out in bursts from one real visitor on a listing after the bots are gone; also any site with drupal/quicklink
 - **On a login-walled site every probe is a full render** — `vendor/augustash/claude-config/memory/drupal/login-wall-scanner-probes.md`  
   a log sweep finds no 404s on a site behind anonymous_redirect; also before testing a probe block on ddev
 - **Search API / Solr convention** — `vendor/augustash/claude-config/memory/drupal/search-api-solr-convention.md`  

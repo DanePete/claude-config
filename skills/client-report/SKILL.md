@@ -1131,9 +1131,12 @@ title block and lists them:
 - Mark the active section with `IntersectionObserver` and hide the nav in print.
 - Use an opaque ground: a translucent bar shifts colour as it passes over
   differently-coloured sections.
-- Give sections a *small* `scroll-margin-top` (about 8px). Their own top padding
-  already clears the heading, and a large margin shows the tail of the previous
-  section under the nav after a jump.
+- Offset every jump by the nav's own height: `scroll-margin-top: var(--nav-h)`, with
+  `--nav-h` set from `nav.offsetHeight` on load and resize, since the nav wraps on a
+  phone. The heading then lands just under the nav, the section's own top padding
+  being the gap. The earlier rule, an 8px margin trusting that padding to clear the
+  nav, left every heading behind a 58px bar (Kaza, mhs 2026-12-07: *"scroll to be
+  negative the nav height"*).
 - Centre the items on desktop; left-align on a phone, where the list scrolls sideways
   and keeps the active item in view.
 - No bottom border at rest. The hairline appears only once the nav is stuck, toggled
@@ -1515,6 +1518,17 @@ yellow-and-white mark vanished on white, so the title block puts it on a rounded
 of the site's header blue. Say so when you do it; it's a departure from the plain
 logo-left title.
 
+**Or put the whole page on the brand ground.** For Waconia's Drupal 11 health check
+(wac, 2026-12-03) the plate, then a purple header band, gave way to Kaza's idea of the
+entire page on their purple. His verdict: *"Styling is great."* The title block stays in
+the house format, on a band of the site's own header colour, with the page a shade
+deeper. Text is white, body copy a softened white. Panels become translucent white
+washes so they keep their shape. The brand's second colour carries the accent, spent
+once boldly (a gold strip and border on the report card) and otherwise on small
+marks. Add a print stylesheet that flips back to white. Offer it when a client's
+identity is a strong colour and the doc is short, and for a dark-ground logo that
+would otherwise need a plate.
+
 **No closing ask to an existing client.** They know how to reach us and who to talk
 to. The whole document is the push, and if it doesn't land, one line won't either. A
 "let's talk" or a contact link at the end reads as needing the work, which undoes
@@ -1538,19 +1552,21 @@ respected, and a print stylesheet that flips dark bands to white.
 
 ## 8. Delivery
 
-- **Reload the tab the reviewer already has; never `open` again.** `open` makes a new
-  tab on every call, and after a dozen notes the reviewer is hunting through duplicates
-  (Kaza, su 2026-09-27). `open` once for the first look. After that, reload that same tab
-  through the [firefox-devtools](../firefox-devtools/SKILL.md) server: `list_pages`
-  once, keep the doc tab's `pageId`, then `navigate_page { pageId, url }` after each
-  edit. Bump a query string each time (`?v=3`): a navigation that changes only the
-  `#anchor`, or repeats the same URL, scrolls without reloading, and you end up
-  reviewing the old version. If Firefox wasn't started through `firefox-claude`, ask the reviewer to relaunch
-  it rather than falling back to `open`. Take your own screenshots on the headless
-  `firefox-solo` server, not in their browser. If it won't start, headless Chrome
-  (`--headless=new --screenshot`) works. It won't render narrower than about 500px,
-  though, so a `--window-size=390,…` shot shows content cut off on the right that
-  isn't really there. To see a true phone width, load the doc in a
+- **Ready for review means open in the reviewer's default browser.** When the doc is
+  built and checked, run `open <file>` yourself as part of handing it over. A path in the
+  chat is not a handover: the reviewer would only have to open it themselves (Kaza, wac
+  2026-12-03: *"We make the doc, when ready for review its opened in the users default
+  browser."*). This is the one `open`; the next rule covers every later revision.
+- **After that first `open`, reload the reviewer's tab; never `open` again.** `open` makes a
+  new tab on every call, and after a dozen notes the reviewer is hunting through duplicates
+  (Kaza, su 2026-09-27). After each later edit, reload it through
+  [firefox-bridge](../firefox-bridge/SKILL.md): `list_tabs`, find the doc's `file://` tab,
+  then `reload`. If the bridge isn't connected, say the doc is ready to refresh (⌘R) rather
+  than opening it again. Take your own screenshots on the headless
+  [firefox-solo](../firefox-solo/SKILL.md) server, never in their browser. If it won't
+  start, headless Chrome (`--headless=new --screenshot`) works. It won't render narrower than
+  about 500px, though, so a `--window-size=390,…` shot shows content cut off on the right
+  that isn't really there. To see a true phone width, load the doc in a
   `<iframe style="width:375px">` inside a wrapper page, and pass
   `--allow-file-access-from-files` (metro, 2026-09-28).
 - **Verify the HTML after every structural edit** — print the result, don't assume.
